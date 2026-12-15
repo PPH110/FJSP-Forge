@@ -1,0 +1,101 @@
+{
+  "language": "zh",
+  "count": 100,
+  "seed": 1569125465,
+  "dataset_seeds": [
+    1569125465
+  ],
+  "nl_mode": "auto",
+  "nl_sources": {
+    "deepseek": 100
+  },
+  "nl_validations": {
+    "deepseek-critic": 100
+  },
+  "variants": {
+    "downtime_shift_calendar": 5,
+    "fixture_multi_fixture_tardiness": 3,
+    "fixture_shift_calendar": 3,
+    "fixture": 9,
+    "tardiness": 14,
+    "basic": 20,
+    "fixture_multi_fixture_shift_calendar": 2,
+    "fixture_multi_fixture": 7,
+    "downtime": 5,
+    "downtime_tardiness": 7,
+    "fixture_tardiness": 6,
+    "shift_calendar_tardiness": 5,
+    "fixture_multi_fixture_shift_calendar_tardiness": 2,
+    "shift_calendar": 4,
+    "downtime_shift_calendar_tardiness": 1,
+    "fixture_downtime_shift_calendar": 1,
+    "fixture_multi_fixture_downtime": 2,
+    "fixture_shift_calendar_tardiness": 2,
+    "fixture_downtime_tardiness": 2
+  },
+  "contexts": {
+    "某精密加工工厂": 14,
+    "某电子装配工厂": 14,
+    "某柔性作业车间": 13,
+    "某汽车零部件工厂": 10,
+    "某个制造单元": 6,
+    "某注塑车间": 10,
+    "某机加工车间": 19,
+    "某个生产部门": 14
+  },
+  "question_styles": {
+    "0": 35,
+    "2": 41,
+    "1": 24
+  },
+  "objectives": {
+    "makespan": 58,
+    "total_tardiness": 42
+  },
+  "features": {
+    "downtime": 23,
+    "shift_calendar": 25,
+    "fixture": 39,
+    "multi_fixture": 16,
+    "tardiness": 42
+  },
+  "fixture_capacities": {
+    "2": 16,
+    "1": 23
+  },
+  "num_jobs": {
+    "min": 3,
+    "max": 5,
+    "avg": 4.12
+  },
+  "num_machines": {
+    "min": 3,
+    "max": 4,
+    "avg": 3.53
+  },
+  "num_operations": {
+    "min": 7,
+    "max": 19,
+    "avg": 12.48
+  },
+  "num_shift_calendar_windows": {
+    "min": 0,
+    "max": 2,
+    "avg": 0.41
+  },
+  "paraphrase": {
+    "synonyms_min": 2,
+    "synonyms_max": 4,
+    "total_replacements": 288,
+    "avg_replacements": 2.88,
+    "min_replacements": 2,
+    "max_replacements": 4
+  },
+  "solver": "CP-SAT",
+  "solver_time_limit_seconds": 1800.0,
+  "modeling_source": "Adapted from google/or-tools examples/python/flexible_job_shop_sat.py (Apache-2.0)",
+  "format_reference": "ORLM / OR-Instruct prompt-completion layout",
+  "verification": "Every embedded CP-SAT program was executed and matched its reference optimal objective; for makespan instances the reported makespan also matched.",
+  "write_mode": "overwrite",
+  "records_added_this_run": 100
+}

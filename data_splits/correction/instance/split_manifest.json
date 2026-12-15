@@ -1,0 +1,641 @@
+{
+  "data_dir": "correction_data",
+  "output_dir": "data_splits/correction/instance",
+  "file_name": "fjsp_correction_train.jsonl",
+  "group_by": "instance",
+  "val_ratio": 0.1,
+  "seed": 20261215,
+  "split_stats": {
+    "total_instances": 100,
+    "target_val_instances": 10,
+    "actual_val_instances": 10,
+    "num_groups": 100,
+    "num_val_groups": 10
+  },
+  "split_instance_counts": {
+    "train": 90,
+    "val": 10
+  },
+  "split_record_counts": {
+    "train": {
+      "en": 180,
+      "zh": 180
+    },
+    "val": {
+      "en": 20,
+      "zh": 20
+    }
+  },
+  "output_files": {
+    "train": {
+      "en": "data_splits\\correction\\instance\\train\\en\\fjsp_correction_train.jsonl",
+      "zh": "data_splits\\correction\\instance\\train\\zh\\fjsp_correction_train.jsonl"
+    },
+    "val": {
+      "en": "data_splits\\correction\\instance\\val\\en\\fjsp_correction_train.jsonl",
+      "zh": "data_splits\\correction\\instance\\val\\zh\\fjsp_correction_train.jsonl"
+    }
+  },
+  "groups": {
+    "fjsp_cpsat_0001": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0001"
+      ]
+    },
+    "fjsp_cpsat_0002": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0002"
+      ]
+    },
+    "fjsp_cpsat_0003": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0003"
+      ]
+    },
+    "fjsp_cpsat_0004": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0004"
+      ]
+    },
+    "fjsp_cpsat_0005": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0005"
+      ]
+    },
+    "fjsp_cpsat_0006": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0006"
+      ]
+    },
+    "fjsp_cpsat_0007": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0007"
+      ]
+    },
+    "fjsp_cpsat_0008": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0008"
+      ]
+    },
+    "fjsp_cpsat_0009": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0009"
+      ]
+    },
+    "fjsp_cpsat_0010": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0010"
+      ]
+    },
+    "fjsp_cpsat_0011": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0011"
+      ]
+    },
+    "fjsp_cpsat_0012": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0012"
+      ]
+    },
+    "fjsp_cpsat_0013": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0013"
+      ]
+    },
+    "fjsp_cpsat_0014": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0014"
+      ]
+    },
+    "fjsp_cpsat_0015": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0015"
+      ]
+    },
+    "fjsp_cpsat_0016": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0016"
+      ]
+    },
+    "fjsp_cpsat_0017": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0017"
+      ]
+    },
+    "fjsp_cpsat_0018": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0018"
+      ]
+    },
+    "fjsp_cpsat_0019": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0019"
+      ]
+    },
+    "fjsp_cpsat_0020": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0020"
+      ]
+    },
+    "fjsp_cpsat_0021": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0021"
+      ]
+    },
+    "fjsp_cpsat_0022": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0022"
+      ]
+    },
+    "fjsp_cpsat_0023": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0023"
+      ]
+    },
+    "fjsp_cpsat_0024": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0024"
+      ]
+    },
+    "fjsp_cpsat_0025": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0025"
+      ]
+    },
+    "fjsp_cpsat_0026": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0026"
+      ]
+    },
+    "fjsp_cpsat_0027": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0027"
+      ]
+    },
+    "fjsp_cpsat_0028": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0028"
+      ]
+    },
+    "fjsp_cpsat_0029": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0029"
+      ]
+    },
+    "fjsp_cpsat_0030": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0030"
+      ]
+    },
+    "fjsp_cpsat_0031": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0031"
+      ]
+    },
+    "fjsp_cpsat_0032": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0032"
+      ]
+    },
+    "fjsp_cpsat_0033": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0033"
+      ]
+    },
+    "fjsp_cpsat_0034": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0034"
+      ]
+    },
+    "fjsp_cpsat_0035": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0035"
+      ]
+    },
+    "fjsp_cpsat_0036": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0036"
+      ]
+    },
+    "fjsp_cpsat_0037": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0037"
+      ]
+    },
+    "fjsp_cpsat_0038": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0038"
+      ]
+    },
+    "fjsp_cpsat_0039": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0039"
+      ]
+    },
+    "fjsp_cpsat_0040": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0040"
+      ]
+    },
+    "fjsp_cpsat_0041": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0041"
+      ]
+    },
+    "fjsp_cpsat_0042": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0042"
+      ]
+    },
+    "fjsp_cpsat_0043": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0043"
+      ]
+    },
+    "fjsp_cpsat_0044": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0044"
+      ]
+    },
+    "fjsp_cpsat_0045": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0045"
+      ]
+    },
+    "fjsp_cpsat_0046": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0046"
+      ]
+    },
+    "fjsp_cpsat_0047": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0047"
+      ]
+    },
+    "fjsp_cpsat_0048": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0048"
+      ]
+    },
+    "fjsp_cpsat_0049": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0049"
+      ]
+    },
+    "fjsp_cpsat_0050": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0050"
+      ]
+    },
+    "fjsp_cpsat_0051": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0051"
+      ]
+    },
+    "fjsp_cpsat_0052": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0052"
+      ]
+    },
+    "fjsp_cpsat_0053": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0053"
+      ]
+    },
+    "fjsp_cpsat_0054": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0054"
+      ]
+    },
+    "fjsp_cpsat_0055": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0055"
+      ]
+    },
+    "fjsp_cpsat_0056": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0056"
+      ]
+    },
+    "fjsp_cpsat_0057": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0057"
+      ]
+    },
+    "fjsp_cpsat_0058": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0058"
+      ]
+    },
+    "fjsp_cpsat_0059": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0059"
+      ]
+    },
+    "fjsp_cpsat_0060": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0060"
+      ]
+    },
+    "fjsp_cpsat_0061": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0061"
+      ]
+    },
+    "fjsp_cpsat_0062": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0062"
+      ]
+    },
+    "fjsp_cpsat_0063": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0063"
+      ]
+    },
+    "fjsp_cpsat_0064": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0064"
+      ]
+    },
+    "fjsp_cpsat_0065": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0065"
+      ]
+    },
+    "fjsp_cpsat_0066": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0066"
+      ]
+    },
+    "fjsp_cpsat_0067": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0067"
+      ]
+    },
+    "fjsp_cpsat_0068": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0068"
+      ]
+    },
+    "fjsp_cpsat_0069": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0069"
+      ]
+    },
+    "fjsp_cpsat_0070": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0070"
+      ]
+    },
+    "fjsp_cpsat_0071": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0071"
+      ]
+    },
+    "fjsp_cpsat_0072": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0072"
+      ]
+    },
+    "fjsp_cpsat_0073": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0073"
+      ]
+    },
+    "fjsp_cpsat_0074": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0074"
+      ]
+    },
+    "fjsp_cpsat_0075": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0075"
+      ]
+    },
+    "fjsp_cpsat_0076": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0076"
+      ]
+    },
+    "fjsp_cpsat_0077": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0077"
+      ]
+    },
+    "fjsp_cpsat_0078": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0078"
+      ]
+    },
+    "fjsp_cpsat_0079": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0079"
+      ]
+    },
+    "fjsp_cpsat_0080": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0080"
+      ]
+    },
+    "fjsp_cpsat_0081": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0081"
+      ]
+    },
+    "fjsp_cpsat_0082": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0082"
+      ]
+    },
+    "fjsp_cpsat_0083": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0083"
+      ]
+    },
+    "fjsp_cpsat_0084": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0084"
+      ]
+    },
+    "fjsp_cpsat_0085": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0085"
+      ]
+    },
+    "fjsp_cpsat_0086": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0086"
+      ]
+    },
+    "fjsp_cpsat_0087": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0087"
+      ]
+    },
+    "fjsp_cpsat_0088": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0088"
+      ]
+    },
+    "fjsp_cpsat_0089": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0089"
+      ]
+    },
+    "fjsp_cpsat_0090": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0090"
+      ]
+    },
+    "fjsp_cpsat_0091": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0091"
+      ]
+    },
+    "fjsp_cpsat_0092": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0092"
+      ]
+    },
+    "fjsp_cpsat_0093": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0093"
+      ]
+    },
+    "fjsp_cpsat_0094": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0094"
+      ]
+    },
+    "fjsp_cpsat_0095": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0095"
+      ]
+    },
+    "fjsp_cpsat_0096": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0096"
+      ]
+    },
+    "fjsp_cpsat_0097": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0097"
+      ]
+    },
+    "fjsp_cpsat_0098": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0098"
+      ]
+    },
+    "fjsp_cpsat_0099": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0099"
+      ]
+    },
+    "fjsp_cpsat_0100": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0100"
+      ]
+    }
+  }
+}

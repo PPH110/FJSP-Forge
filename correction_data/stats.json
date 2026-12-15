@@ -1,0 +1,51 @@
+{
+  "source_data_dir": "data",
+  "output_dir": "correction_data",
+  "seed": 20261215,
+  "faults_per_instance": 2,
+  "source_file_name": "fjsp_cpsat_train.jsonl",
+  "output_file_name": "fjsp_correction_train.jsonl",
+  "instances_processed": 100,
+  "instances_skipped": 0,
+  "records_per_language": {
+    "en": 200,
+    "zh": 200
+  },
+  "fault_counts": {
+    "change_due_date": 30,
+    "change_processing_time": 30,
+    "change_release_time": 28,
+    "change_setup_time": 28,
+    "drop_fixture_from_operation": 28,
+    "ignore_downtime": 26,
+    "ignore_fixture": 28,
+    "ignore_multi_fixture_capacity": 26,
+    "ignore_release": 30,
+    "ignore_setup": 28,
+    "ignore_shift_calendar": 28,
+    "restrict_eligibility": 30,
+    "wrong_objective_makespan": 30,
+    "wrong_objective_tardiness": 30
+  },
+  "candidate_program_statuses": {
+    "OPTIMAL": 400
+  },
+  "fault_types_requested": [
+    "ignore_fixture",
+    "ignore_multi_fixture_capacity",
+    "ignore_downtime",
+    "ignore_shift_calendar",
+    "ignore_setup",
+    "ignore_release",
+    "wrong_objective_makespan",
+    "wrong_objective_tardiness",
+    "restrict_eligibility",
+    "change_processing_time",
+    "change_setup_time",
+    "change_release_time",
+    "change_due_date",
+    "drop_fixture_from_operation"
+  ],
+  "task": "fault_repair",
+  "verification": "The correct program of every record was executed and matched the source objective; every candidate program was parsed and executed without errors before the record was written."
+}

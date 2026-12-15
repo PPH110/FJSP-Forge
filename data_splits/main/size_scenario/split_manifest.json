@@ -1,0 +1,641 @@
+{
+  "data_dir": "data",
+  "output_dir": "data_splits/main/size_scenario",
+  "file_name": "fjsp_cpsat_train.jsonl",
+  "group_by": "size_scenario",
+  "val_ratio": 0.1,
+  "seed": 20261215,
+  "split_stats": {
+    "total_instances": 100,
+    "target_val_instances": 10,
+    "actual_val_instances": 10,
+    "num_groups": 100,
+    "num_val_groups": 10
+  },
+  "split_instance_counts": {
+    "train": 90,
+    "val": 10
+  },
+  "split_record_counts": {
+    "train": {
+      "en": 90,
+      "zh": 90
+    },
+    "val": {
+      "en": 10,
+      "zh": 10
+    }
+  },
+  "output_files": {
+    "train": {
+      "en": "data_splits\\main\\size_scenario\\train\\en\\fjsp_cpsat_train.jsonl",
+      "zh": "data_splits\\main\\size_scenario\\train\\zh\\fjsp_cpsat_train.jsonl"
+    },
+    "val": {
+      "en": "data_splits\\main\\size_scenario\\val\\en\\fjsp_cpsat_train.jsonl",
+      "zh": "data_splits\\main\\size_scenario\\val\\zh\\fjsp_cpsat_train.jsonl"
+    }
+  },
+  "groups": {
+    "A flexible job shop|J3|M3|O10|shift_calendar": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0033"
+      ]
+    },
+    "A flexible job shop|J3|M3|O11|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0009"
+      ]
+    },
+    "A flexible job shop|J3|M3|O8|tardiness": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0005"
+      ]
+    },
+    "A flexible job shop|J3|M3|O9|shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0058"
+      ]
+    },
+    "A flexible job shop|J3|M4|O12|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0086"
+      ]
+    },
+    "A flexible job shop|J3|M4|O8|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0034"
+      ]
+    },
+    "A flexible job shop|J3|M4|O8|fixture_shift_calendar": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0003"
+      ]
+    },
+    "A flexible job shop|J3|M4|O9|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0080"
+      ]
+    },
+    "A flexible job shop|J4|M3|O10|fixture_shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0081"
+      ]
+    },
+    "A flexible job shop|J4|M3|O13|shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0085"
+      ]
+    },
+    "A flexible job shop|J5|M3|O16|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0097"
+      ]
+    },
+    "A flexible job shop|J5|M3|O19|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0031"
+      ]
+    },
+    "A flexible job shop|J5|M4|O15|shift_calendar_tardiness": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0089"
+      ]
+    },
+    "A machining workshop|J3|M3|O10|fixture_multi_fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0095"
+      ]
+    },
+    "A machining workshop|J3|M3|O7|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0032"
+      ]
+    },
+    "A machining workshop|J4|M3|O10|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0051"
+      ]
+    },
+    "A machining workshop|J4|M3|O12|downtime_shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0041"
+      ]
+    },
+    "A machining workshop|J4|M3|O12|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0026"
+      ]
+    },
+    "A machining workshop|J4|M3|O12|tardiness": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0022"
+      ]
+    },
+    "A machining workshop|J4|M3|O13|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0024"
+      ]
+    },
+    "A machining workshop|J4|M3|O13|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0064"
+      ]
+    },
+    "A machining workshop|J4|M3|O14|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0047"
+      ]
+    },
+    "A machining workshop|J4|M3|O15|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0065"
+      ]
+    },
+    "A machining workshop|J4|M4|O11|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0063"
+      ]
+    },
+    "A machining workshop|J5|M3|O15|fixture_multi_fixture_downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0066"
+      ]
+    },
+    "A machining workshop|J5|M3|O15|shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0025"
+      ]
+    },
+    "A machining workshop|J5|M4|O14|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0055"
+      ]
+    },
+    "A machining workshop|J5|M4|O14|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0023"
+      ]
+    },
+    "A machining workshop|J5|M4|O15|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0010"
+      ]
+    },
+    "A machining workshop|J5|M4|O15|fixture_downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0087"
+      ]
+    },
+    "A machining workshop|J5|M4|O15|shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0054"
+      ]
+    },
+    "A machining workshop|J5|M4|O16|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0060"
+      ]
+    },
+    "A manufacturing cell|J4|M4|O10|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0006"
+      ]
+    },
+    "A manufacturing cell|J4|M4|O9|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0071"
+      ]
+    },
+    "A manufacturing cell|J5|M3|O12|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0079"
+      ]
+    },
+    "A manufacturing cell|J5|M3|O18|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0018"
+      ]
+    },
+    "A manufacturing cell|J5|M4|O12|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0011"
+      ]
+    },
+    "A manufacturing cell|J5|M4|O16|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0050"
+      ]
+    },
+    "A precision machining plant|J3|M4|O7|downtime_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0012"
+      ]
+    },
+    "A precision machining plant|J3|M4|O7|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0053"
+      ]
+    },
+    "A precision machining plant|J4|M3|O12|basic": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0035"
+      ]
+    },
+    "A precision machining plant|J4|M3|O12|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0045"
+      ]
+    },
+    "A precision machining plant|J4|M3|O14|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0057"
+      ]
+    },
+    "A precision machining plant|J4|M4|O13|downtime_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0077"
+      ]
+    },
+    "A precision machining plant|J4|M4|O14|fixture_multi_fixture_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0008"
+      ]
+    },
+    "A precision machining plant|J5|M3|O10|fixture_downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0074"
+      ]
+    },
+    "A precision machining plant|J5|M3|O13|basic": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0017"
+      ]
+    },
+    "A precision machining plant|J5|M4|O13|downtime_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0072"
+      ]
+    },
+    "A precision machining plant|J5|M4|O15|shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0090"
+      ]
+    },
+    "A precision machining plant|J5|M4|O17|downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0048"
+      ]
+    },
+    "A precision machining plant|J5|M4|O17|downtime_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0001"
+      ]
+    },
+    "A precision machining plant|J5|M4|O17|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0078"
+      ]
+    },
+    "A production department|J3|M3|O10|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0062"
+      ]
+    },
+    "A production department|J3|M3|O9|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0093"
+      ]
+    },
+    "A production department|J3|M4|O12|fixture_downtime_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0059"
+      ]
+    },
+    "A production department|J3|M4|O9|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0083"
+      ]
+    },
+    "A production department|J4|M4|O11|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0043"
+      ]
+    },
+    "A production department|J5|M3|O16|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0039"
+      ]
+    },
+    "A production department|J5|M3|O17|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0061"
+      ]
+    },
+    "A production department|J5|M4|O13|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0044"
+      ]
+    },
+    "A production department|J5|M4|O13|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0088"
+      ]
+    },
+    "A production department|J5|M4|O14|fixture_multi_fixture_shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0029"
+      ]
+    },
+    "A production department|J5|M4|O16|fixture_multi_fixture_downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0091"
+      ]
+    },
+    "A production department|J5|M4|O16|shift_calendar": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0056"
+      ]
+    },
+    "A production department|J5|M4|O17|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0099"
+      ]
+    },
+    "A production department|J5|M4|O19|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0070"
+      ]
+    },
+    "An automotive parts plant|J3|M3|O9|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0020"
+      ]
+    },
+    "An automotive parts plant|J3|M3|O9|fixture_multi_fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0075"
+      ]
+    },
+    "An automotive parts plant|J3|M4|O10|downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0016"
+      ]
+    },
+    "An automotive parts plant|J4|M3|O13|fixture_multi_fixture_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0021"
+      ]
+    },
+    "An automotive parts plant|J4|M3|O14|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0073"
+      ]
+    },
+    "An automotive parts plant|J4|M3|O15|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0036"
+      ]
+    },
+    "An automotive parts plant|J4|M4|O13|fixture_shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0069"
+      ]
+    },
+    "An automotive parts plant|J4|M4|O13|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0027"
+      ]
+    },
+    "An automotive parts plant|J5|M4|O11|fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0004"
+      ]
+    },
+    "An automotive parts plant|J5|M4|O14|downtime_shift_calendar": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0046"
+      ]
+    },
+    "An electronics assembly plant|J3|M3|O10|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0052"
+      ]
+    },
+    "An electronics assembly plant|J3|M3|O8|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0076"
+      ]
+    },
+    "An electronics assembly plant|J3|M4|O10|downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0082"
+      ]
+    },
+    "An electronics assembly plant|J3|M4|O8|fixture_multi_fixture_shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0040"
+      ]
+    },
+    "An electronics assembly plant|J3|M4|O8|fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0092"
+      ]
+    },
+    "An electronics assembly plant|J3|M4|O9|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0037"
+      ]
+    },
+    "An electronics assembly plant|J4|M3|O12|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0100"
+      ]
+    },
+    "An electronics assembly plant|J4|M3|O15|fixture_multi_fixture_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0002"
+      ]
+    },
+    "An electronics assembly plant|J4|M4|O13|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0014"
+      ]
+    },
+    "An electronics assembly plant|J5|M3|O17|shift_calendar_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0094"
+      ]
+    },
+    "An electronics assembly plant|J5|M3|O18|downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0084"
+      ]
+    },
+    "An electronics assembly plant|J5|M4|O13|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0019"
+      ]
+    },
+    "An electronics assembly plant|J5|M4|O14|basic": {
+      "split": "val",
+      "instances": [
+        "fjsp_cpsat_0038"
+      ]
+    },
+    "An electronics assembly plant|J5|M4|O16|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0013"
+      ]
+    },
+    "An injection molding workshop|J3|M3|O10|fixture_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0096"
+      ]
+    },
+    "An injection molding workshop|J3|M3|O9|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0049"
+      ]
+    },
+    "An injection molding workshop|J3|M4|O9|downtime": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0068"
+      ]
+    },
+    "An injection molding workshop|J4|M3|O10|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0007"
+      ]
+    },
+    "An injection molding workshop|J4|M3|O10|fixture_multi_fixture": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0028"
+      ]
+    },
+    "An injection molding workshop|J4|M3|O11|fixture_shift_calendar": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0067"
+      ]
+    },
+    "An injection molding workshop|J4|M4|O11|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0015"
+      ]
+    },
+    "An injection molding workshop|J4|M4|O13|basic": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0030"
+      ]
+    },
+    "An injection molding workshop|J5|M4|O13|downtime_tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0042"
+      ]
+    },
+    "An injection molding workshop|J5|M4|O14|tardiness": {
+      "split": "train",
+      "instances": [
+        "fjsp_cpsat_0098"
+      ]
+    }
+  }
+}
