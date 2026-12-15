@@ -6,11 +6,7 @@
 
 FJSP-Forge generates bilingual natural-language → mathematical-model/CP-SAT-code training samples for flexible job-shop scheduling. It combines OptMATH-style generator interfaces with an OR-Tools CP-SAT modeling core, solver-based verification, controlled paraphrasing, grouped train/validation splits, and fault-repair training data.
 
-- Repository: <https://github.com/PPH110/FJSP-Forge>
-- Owner: [PPH110](https://github.com/PPH110)
-- License: MIT for original project material; third-party reference material retains its original license (see [License and attribution](#license-and-attribution)).
-
-## Features
+## Features (Still needs improvement, PRs welcome! 🛠️✨)
 
 - **FJSP with realistic constraints**: machine-dependent setup times, shared-fixture capacities, machine availability/downtime windows, a global shift calendar, release times, and job due dates.
 - **Two objectives**: minimize makespan, or minimize total tardiness.
