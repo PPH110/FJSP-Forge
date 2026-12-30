@@ -1,6 +1,6 @@
 # YarnNetwork · Multi-order yarn network generator
 
-[简体中文](README_zh.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md)
+[简体中文](README_zh.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md) · [Training examples](../../reports/training_examples/YarnNetwork-English.html) · [Gantt chart](../../reports/schedule_charts/YarnNetwork-two-orders.svg)
 
 Schedule traceable yarn orders on an acyclic network with one finished-product sink. Orders share machines, buffers and transport capacity, but cannot borrow each other's material. For a single lot with a required start lag (ITI), parallel processing and startup thresholds at machine 5, use [YarnFlow](../YarnFlow/README.md). Those rules do not apply here.
 

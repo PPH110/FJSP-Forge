@@ -3,7 +3,7 @@
 </p>
 <h3 align="center">Bilingual scheduling data, verified by CP-SAT.</h3>
 <p align="center">
-  <strong>English</strong> · <a href="README_zh.md">简体中文</a> · <a href="docs/usage.md">Usage guide</a> · <a href="LICENSE">MIT license</a>
+  <strong>English</strong> · <a href="README_zh.md">简体中文</a> · <a href="docs/usage.md">Usage guide</a> · <a href="reports/README.md">Examples &amp; charts</a> · <a href="LICENSE">MIT license</a>
 </p>
 
 FJSP-Forge generates scheduling problems, standalone Python solvers and checked answers for **text-only fine-tuning and evaluation**. It produces Chinese and English conversations offline by default. No model weights or API key are required.
@@ -58,7 +58,7 @@ A complete answer contains **a mathematical model, solver program, schedule and 
 - The [mixer](scripts/mix_training.py) samples training rows only. Set weights by task, family, language and difficulty, or use an assistant-token budget. Train on the exported `messages`, never on the entire bank.
 - `modeling` and `schedule` use `user → assistant → tool → assistant`. For models such as Qwen3.5-9B, [measure lengths with the actual chat template](scripts/measure_tokens.py). Supervise both assistant responses, mask the user and tool, and exclude overlong conversations rather than truncating answers.
 - The [generalization suite](scripts/build_generalization_suite.py) varies numbers, scale, constraint combinations, calendars, wording, identifiers, fault types, deadline boundaries and topology. The [evaluator](scripts/evaluate_flow_predictions.py) scores equations, code and schedules separately. `--self-check` tests reference answers, not a trained model.
-- HTML previews and Gantt charts are for human review only. Reports, temporary files, generated data and private settings stay local.
+- [Browse the bilingual examples and Gantt charts](reports/README.md) for all three generators. These previews are for human review, not training. New run outputs, temporary files and private settings stay local by default.
 
 ## Optional wording changes
 

@@ -1,6 +1,6 @@
 # YarnFlow · 连续纱线物料流生成器
 
-[English](README.md) · [项目首页](../../README_zh.md) · [使用指南](../../docs/第三轮使用说明.md) · [数学模型](../../docs/CONTINUOUS_FLOW_MODEL_zh.md)
+[English](README.md) · [项目首页](../../README_zh.md) · [使用指南](../../docs/第三轮使用说明.md) · [数学模型](../../docs/CONTINUOUS_FLOW_MODEL_zh.md) · [训练样例](../../reports/training_examples/YarnFlow-中文样例.html) · [甘特图](../../reports/schedule_charts/YarnFlow-20kg.svg)
 
 七台设备加工一批可分割、无损耗的纱线。设备 2 可以在设备 1 尚未完成整批时取料。两条支线分别加工，不能交叉转运，最后在设备 5 汇合。目标是最小化整批完工时间。多订单、换纱换色或可变支路请用 [YarnNetwork](../YarnNetwork/README_zh.md)。
 

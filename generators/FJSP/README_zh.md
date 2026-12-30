@@ -1,6 +1,6 @@
 # FJSP · 柔性作业车间生成器
 
-[English](README.md) · [项目首页](../../README_zh.md) · [使用指南](../../docs/第三轮使用说明.md)
+[English](README.md) · [项目首页](../../README_zh.md) · [使用指南](../../docs/第三轮使用说明.md) · [训练样例](../../reports/training_examples/FJSP-中文样例.html) · [甘特图](../../reports/README_zh.md)
 
 每个工件按顺序完成多道工序，每道工序从候选机器中选择一台。求解器在满足机器、夹具、日历和硬截止条件的前提下，最小化最大完工时间或总拖期。
 

@@ -3,7 +3,7 @@
 </p>
 <h3 align="center">用真实求解结果，生成中英文排产训练数据</h3>
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/第三轮使用说明.md">使用指南</a> · <a href="LICENSE">MIT 许可</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/第三轮使用说明.md">使用指南</a> · <a href="reports/README_zh.md">样例与甘特图</a> · <a href="LICENSE">MIT 许可</a>
 </p>
 
 FJSP-Forge 根据生产条件生成排产问题、可独立运行的 Python 程序和经过检查的答案，供大语言模型进行**纯文本微调与评测**。默认离线运行，不需要下载模型权重或配置 API 密钥。
@@ -58,7 +58,7 @@ python scripts/generate.py YarnNetwork --topology asymmetric --num-orders 2 --nu
 - [混合脚本](scripts/mix_training.py)只从训练集抽取对话，可设置任务、模型、语言、难度权重及助手 Token 预算。只训练导出的 `messages`，不要把验证、测试或分布外留出题混入训练。
 - `modeling` 与 `schedule` 的消息顺序为 `user → assistant → tool → assistant`。微调 Qwen3.5-9B 等模型时，[按实际聊天模板测量长度](scripts/measure_tokens.py)，保留两次助手回答的监督，屏蔽用户及工具内容；超长对话整条排除。
 - [泛化测试](scripts/build_generalization_suite.py)覆盖数值、规模、约束组合、日历、语言表达、编号、故障、截止边界和拓扑。[评分工具](scripts/evaluate_flow_predictions.py)分别检查模型、代码和排程；`--self-check` 只检查参考答案，不代表模型准确率。
-- HTML 预览和甘特图供人工核查，不进入训练。`reports/`、`.tmp/`、生成数据及个人配置不随仓库发布。
+- 仓库提供三个生成器的[双语训练样例和甘特图](reports/README_zh.md)，供人工核查，不进入训练。新生成的运行产物、临时文件和个人配置默认仅保留在本地。
 
 ## 可选题面改写
 
