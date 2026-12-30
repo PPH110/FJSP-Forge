@@ -1,8 +1,8 @@
 # YarnFlow · 连续纱线物料流生成器
 
-[English](README.md) · [项目首页](../../README.zh-CN.md) · [使用指南](../../docs/第三轮使用说明.md) · [数学模型](../../docs/CONTINUOUS_FLOW_MODEL.zh-CN.md)
+[English](README.md) · [项目首页](../../README_zh.md) · [使用指南](../../docs/第三轮使用说明.md) · [数学模型](../../docs/CONTINUOUS_FLOW_MODEL_zh.md)
 
-七台设备加工一批可分割、无损耗的纱线。设备 2 可以在设备 1 尚未完成整批时取料。两条支线分别加工，不能交叉转运，最后在设备 5 汇合。目标是最小化整批完工时间。多订单、换纱换色或可变支路请用 [YarnNetwork](../YarnNetwork/README.zh-CN.md)。
+七台设备加工一批可分割、无损耗的纱线。设备 2 可以在设备 1 尚未完成整批时取料。两条支线分别加工，不能交叉转运，最后在设备 5 汇合。目标是最小化整批完工时间。多订单、换纱换色或可变支路请用 [YarnNetwork](../YarnNetwork/README_zh.md)。
 
 ```text
 stage1 → stage2 ┬→ branch_a_stage3 → branch_a_stage4 ┬→ stage5

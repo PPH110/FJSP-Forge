@@ -1,6 +1,6 @@
 # YarnFlow · Continuous yarn flow generator
 
-[简体中文](README.zh-CN.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md) · [Mathematical model](../../docs/CONTINUOUS_FLOW_MODEL.md)
+[简体中文](README_zh.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md) · [Mathematical model](../../docs/CONTINUOUS_FLOW_MODEL.md)
 
 Seven machines process one divisible lot of yarn without loss. Machine 2 can draw material before machine 1 finishes the lot. The two branches cannot exchange material and merge only at machine 5. The objective is to minimize the lot's completion time. For multiple orders, changeovers or variable routes, use [YarnNetwork](../YarnNetwork/README.md).
 

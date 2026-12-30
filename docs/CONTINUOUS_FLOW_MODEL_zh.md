@@ -1,11 +1,11 @@
 # 连续纱线物料流模型
 
-[English](CONTINUOUS_FLOW_MODEL.md) · [项目首页](../README.zh-CN.md) · [使用指南](第三轮使用说明.md)
+[English](CONTINUOUS_FLOW_MODEL.md) · [项目首页](../README_zh.md) · [使用指南](第三轮使用说明.md)
 
 **一批纱线不必等上游全部加工完毕才进入下一道工序。** FJSP-Forge 用 **1 分钟** 的时间槽和 **0.1 kg** 的质量量子，逐分钟记录加工、发料、到料和库存。模型在给定网格和假设下求最优解，不直接预测真实工厂的连续时间表现。
 
-- [YarnFlow](../generators/YarnFlow/README.zh-CN.md)：单批、五阶段、七台设备。下文的公式、20 kg 示例和解析基准均针对这一模型。
-- [YarnNetwork](../generators/YarnNetwork/README.zh-CN.md)：可变拓扑，一张或多张订单共享设备。文末说明它与七设备模型的区别。
+- [YarnFlow](../generators/YarnFlow/README_zh.md)：单批、五阶段、七台设备。下文的公式、20 kg 示例和解析基准均针对这一模型。
+- [YarnNetwork](../generators/YarnNetwork/README_zh.md)：可变拓扑，一张或多张订单共享设备。文末说明它与七设备模型的区别。
 
 ## 七设备生产线
 
@@ -227,7 +227,7 @@ $$
 
 ## 多订单与可变拓扑：YarnNetwork
 
-[YarnNetwork](../generators/YarnNetwork/README.zh-CN.md)沿用相同的质量和时间网格、槽末产出规则与到料后消费前的容量检查，但使用独立的 `yarn-network` 输入格式。它不自动继承七设备模型的 ITI、双路启动门槛、累计配比或三种暂停策略。
+[YarnNetwork](../generators/YarnNetwork/README_zh.md)沿用相同的质量和时间网格、槽末产出规则与到料后消费前的容量检查，但使用独立的 `yarn-network` 输入格式。它不自动继承七设备模型的 ITI、双路启动门槛、累计配比或三种暂停策略。
 
 - **路线。** 网络无环，只有一个成品汇点。生成器支持 `serial`、`parallel`、`asymmetric`、`optional`、`cascade`、`multi_raw`。订单经过分流点时，`one` 表示只选一条出边，`all` 表示每条出边都须分得正质量，不要求等分或同时加工。各原料源的 `raw_kg` 之和等于订单总量。
 - **共享与隔离。** 按订单分别守恒，不能借用其他订单的物料。设备同一分钟只能加工一张订单。输入缓冲、输出缓冲、单边运输速率和在途容量由各订单共享。[独立检查器](../fjsp_forge/network/validation.py)按订单重建加工、发料和换型。

@@ -1,6 +1,6 @@
 # Continuous yarn flow model
 
-[简体中文](CONTINUOUS_FLOW_MODEL.zh-CN.md) · [Project overview](../README.md) · [Usage guide](usage.md)
+[简体中文](CONTINUOUS_FLOW_MODEL_zh.md) · [Project overview](../README.md) · [Usage guide](usage.md)
 
 **A downstream machine can start before the upstream machine finishes the entire lot.** FJSP-Forge tracks processing, dispatch, arrivals and inventory in **one-minute slots** and **0.1 kg quanta**. An optimum holds for this grid and the stated assumptions. It is not a continuous-time prediction for a particular factory.
 

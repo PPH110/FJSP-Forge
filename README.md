@@ -3,7 +3,7 @@
 </p>
 <h3 align="center">Bilingual scheduling data, verified by CP-SAT.</h3>
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/usage.md">Usage guide</a> · <a href="LICENSE">MIT license</a>
+  <strong>English</strong> · <a href="README_zh.md">简体中文</a> · <a href="docs/usage.md">Usage guide</a> · <a href="LICENSE">MIT license</a>
 </p>
 
 FJSP-Forge generates scheduling problems, standalone Python solvers and checked answers for **text-only fine-tuning and evaluation**. It produces Chinese and English conversations offline by default. No model weights or API key are required.

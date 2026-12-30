@@ -26,16 +26,16 @@ python scripts/mix_training.py --family FJSP --output reports/sft.jsonl
 
 | 生成器与配置说明 | 适用场景 | 关键决策 |
 |---|---|---|
-| [FJSP](generators/FJSP/README.zh-CN.md) | 工件依次经过多道工序 | 从候选机器中选一台，协调准备、夹具、停机和交期 |
-| [YarnFlow](generators/YarnFlow/README.zh-CN.md) | 单批纱线在七台设备间连续流转 | 逐分钟安排加工、转运、分流和汇流，核对库存与在途量 |
-| [YarnNetwork](generators/YarnNetwork/README.zh-CN.md) | 多订单共用产线，可变支路或多原料 | 决定各单路径和先后次序，计算换纱、换色与拖期 |
+| [FJSP](generators/FJSP/README_zh.md) | 工件依次经过多道工序 | 从候选机器中选一台，协调准备、夹具、停机和交期 |
+| [YarnFlow](generators/YarnFlow/README_zh.md) | 单批纱线在七台设备间连续流转 | 逐分钟安排加工、转运、分流和汇流，核对库存与在途量 |
+| [YarnNetwork](generators/YarnNetwork/README_zh.md) | 多订单共用产线，可变支路或多原料 | 决定各单路径和先后次序，计算换纱、换色与拖期 |
 
 ```bash
 python scripts/generate.py YarnFlow --num 1 --seed 20261217 --examples reports/yarn
 python scripts/generate.py YarnNetwork --topology asymmetric --num-orders 2 --num 3 --seed 41
 ```
 
-生产参数由各生成器维护。用 `--config` 提供 UTF-8 JSON 覆盖项，或用 `--generator-params` 传 JSON 对象。新生成的问题默认遇休息暂停、保留进度，在可用时恢复；七设备模型还可指定重启时长。全车间休息和单机停机按区间并集处理。纱线模型按 1 分钟和 0.1 kg 计算，详见[连续物料流模型与算例](docs/CONTINUOUS_FLOW_MODEL.zh-CN.md)。
+生产参数由各生成器维护。用 `--config` 提供 UTF-8 JSON 覆盖项，或用 `--generator-params` 传 JSON 对象。新生成的问题默认遇休息暂停、保留进度，在可用时恢复；七设备模型还可指定重启时长。全车间休息和单机停机按区间并集处理。纱线模型按 1 分钟和 0.1 kg 计算，详见[连续物料流模型与算例](docs/CONTINUOUS_FLOW_MODEL_zh.md)。
 
 ## 训练数据与求解流程
 

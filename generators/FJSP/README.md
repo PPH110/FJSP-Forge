@@ -1,6 +1,6 @@
 # FJSP · Flexible job shop generator
 
-[简体中文](README.zh-CN.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md)
+[简体中文](README_zh.md) · [Project home](../../README.md) · [Usage guide](../../docs/usage.md)
 
 Each job follows an ordered sequence of operations. Each operation runs on one eligible machine. The solver minimizes makespan or total tardiness subject to machine availability, fixture capacity, calendars and hard deadlines.
 
