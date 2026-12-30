@@ -8,8 +8,6 @@
 
 FJSP-Forge generates scheduling problems, standalone Python solvers and checked answers for **text-only fine-tuning and evaluation**. It produces Chinese and English conversations offline by default. No model weights or API key are required.
 
-What does a five-minute break cost? In the [20 kg yarn example](docs/usage.md), the earliest finish is minute **55** without a break. Close the line from minute 20 to 25 and let machines resume: the lot finishes at **60**. If every machine must run uninterrupted once started, it finishes at **80**. The same lot teaches three different scheduling decisions.
-
 ## Quick start
 
 Run these commands from the repository root in a fresh Python 3.12 environment. They generate four job shop problems, recompute the optima, preview one conversation and export training data.
