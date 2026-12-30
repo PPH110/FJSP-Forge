@@ -9,3 +9,12 @@ __pycache__/
 .tmp/
 *.log
 .DS_Store
+
+# Local runs, previews and evaluation artifacts are never part of the package.
+/generated_data/
+/reports/
+/解释.txt
+
+# Local presentation tooling and disposable test directories.
+/scripts/build_architecture_deck*.py
+/tests/tmp*/
