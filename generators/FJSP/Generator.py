@@ -1,380 +1,459 @@
-"""FJSP generator following OptMATH's Generator class convention.
+"""Generate integer-time FJSP instances using the OptMATH generator interface.
 
-OptMATH's generators expose ``Generator(parameters=None, seed=None)`` and
-``generate_instance()``. This CP-SAT adaptation keeps that interface but
-returns ``cp_model.CpModel`` instead of a Gurobi model. The metadata and
-directory layout match the OptMATH loader convention.
-
-The generated instance schema supports machine-dependent setup times, shared
-fixture capacities, machine availability windows, a global shift calendar and
-two objective modes: makespan minimization and total-tardiness minimization.
+The instance is JSON-ready. All intervals are half-open. A fixture stays
+reserved through pauses; only flexible work may yield its machine to another job.
 """
 
 from __future__ import annotations
 
+import copy
 import math
 import random
-import sys
-from pathlib import Path
+import secrets
+from collections import defaultdict
+from collections.abc import Mapping
 
 from ortools.sat.python import cp_model
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from optmath_cpsat.base import BaseGenerator
-from optmath_cpsat.modeling import (
-    DEFAULT_TIME_LIMIT,
-    OBJECTIVE_MAKESPAN,
-    OBJECTIVE_TOTAL_TARDINESS,
-    build_cp_model,
+from fjsp_forge.fjsp.modeling import (
+    DEFAULT_TIME_LIMIT, OBJECTIVE_MAKESPAN, OBJECTIVE_TOTAL_TARDINESS, build_cp_model, solve_built_model,
 )
-from optmath_cpsat.texts import CONTEXTS, build_instance_data_text, build_mathematical_model
+from fjsp_forge.fjsp.schema import TIME_UNITS, pause_policy, validate_fjsp_instance
+from fjsp_forge.fjsp.texts import CONTEXTS, STYLE_COUNT, build_instance_data_text, build_mathematical_model
 
 
-class Generator(BaseGenerator):
-    """Generate flexible job shop scheduling instances for CP-SAT."""
+# Edit the defaults here. A count or duration accepts an integer or an inclusive
+# [minimum, maximum] pair. Durations, releases and limits use the same time unit.
+# Explicit per-run values override the selected preset, which overrides this table.
+DEFAULT_PARAMETERS = {
+    # No preset means use the complete default configuration below, not basic.
+    "preset": None,
+    # Unit of each integer tick: second, minute or hour. No implicit rescaling.
+    "time_unit": "minute",
+    # Resume after breaks and machine outages, forbid interruptions entirely
+    # (non_interruptible), or allow voluntary pauses on the same machine (flexible).
+    "pause_policy": "calendar_only",
+    # Independent jobs in a shop; each has its own ordered operation chain.
+    "num_jobs": (3, 5),
+    # Available machines, each handling at most one operation at any time.
+    "num_machines": (3, 4),
+    # Number of operations drawn independently for each job.
+    "operations_per_job": (2, 4),
+    # Machine choices per operation, capped at the actual machine count.
+    "eligible_machines_per_operation": (1, 3),
+    # Positive processing time for each eligible operation-machine pair.
+    "processing_time_range": (1, 9),
+    # Independent setup probability per pair. Zero setups in a job or lot are valid.
+    "setup_probability": 0.7,
+    # Positive duration when setup is triggered; a zero upper bound disables setup.
+    "setup_time_range": (1, 3),
+    # Earliest start of the first operation (including setup), per job.
+    "release_time_range": (0, 4),
+    # Probability of minimizing total tardiness instead of makespan, per instance.
+    "tardiness_probability": 0.4,
+    # Soft due date = release + fastest chain duration + sampled slack per job.
+    "due_date_slack_range": (0, 4),
+    # Optional hard completion limits by job name, e.g. {"J1": 20}. May be infeasible.
+    "deadlines": {},
+
+    # Probability of enabling fixture requirements for an instance.
+    "fixture_probability": 0.5,
+    # Distinct fixture types (F1, F2, ...), at most one type per operation.
+    "num_fixture_types": (1, 4),
+    # Simultaneous copies per type. Large capacities may produce nonbinding cases.
+    "fixture_capacity_range": (1, 4),
+    # Probability of assigning each remaining operation after seeding shared demand.
+    "fixture_assignment_probability": 0.5,
+    # Per-type chance of reserving the fixture for just one selected operation.
+    "dedicated_fixture_probability": 0.2,
+    # Explicit type-to-requirement mapping overrides all random fixture settings.
+    # Example: {"F1": {"capacity": 3, "operations": ["J1-O1", "J2-O1"]}}.
+    "fixture_config": None,
+
+    # Probability of sampling machine-specific maintenance for the instance.
+    "downtime_probability": 0.4,
+    # Fraction of distinct machines affected when enabled; round up to a machine.
+    "downtime_machine_ratio_range": (0.2, 0.8),
+    # Number of nonoverlapping maintenance windows on each affected machine.
+    "downtime_windows_per_machine": (1, 3),
+    # Length of each individual machine outage.
+    "downtime_duration_range": (1, 10),
+    # Absolute start range, or None to estimate it from the shop's workload.
+    "downtime_start_range": None,
+    # Manual replacement for sampled outages, e.g. {"M1": [[0, 4], [8, 10]]}.
+    "downtimes": None,
+
+    # Probability of generating breaks that block all machines at once.
+    "shift_calendar_probability": 0.4,
+    # Number of breaks, not shifts: 0 means none and 1 means exactly one break.
+    "break_count_range": (1, 4),
+    # Length sampled separately for each global break.
+    "break_duration_range": (1, 5),
+    # Work time before each break, or None for workload-relative placement.
+    "working_period_range": None,
+    # Manual replacement for global breaks, e.g. [[5, 7], [16, 20]].
+    "shift_calendar": None,
+}
+
+# Presets change only listed fields, never silently override manual parameters.
+PRESETS = {
+    "basic": {
+        "num_jobs": (2, 4), "num_machines": (2, 3), "operations_per_job": (2, 3),
+        "processing_time_range": (1, 5), "setup_probability": 0, "release_time_range": 0,
+        "fixture_probability": 0, "downtime_probability": 0, "shift_calendar_probability": 0,
+        "tardiness_probability": 0,
+    },
+    "intermediate": {
+        "num_jobs": (4, 8), "num_machines": (3, 7), "operations_per_job": (3, 5),
+        "num_fixture_types": (1, 3), "fixture_probability": 0.65,
+    },
+    "advanced": {
+        "num_jobs": (8, 15), "num_machines": (5, 10), "operations_per_job": (4, 8),
+        "eligible_machines_per_operation": (1, 4), "num_fixture_types": (2, 5),
+        "fixture_probability": 0.9, "downtime_probability": 0.8,
+        "shift_calendar_probability": 0.8, "break_count_range": (2, 5),
+    },
+}
+
+
+def _bounds(value) -> tuple:
+    return tuple(value) if isinstance(value, (tuple, list)) else (value, value)
+
+
+def _probability(value) -> bool:
+    return type(value) in (float, int) and 0 <= value <= 1
+
+
+def resolve_parameters(parameters: dict | None = None) -> dict:
+    """Resolve a fresh configuration and reject invalid or unused option names."""
+    if parameters is None:
+        parameters = {}
+    if not isinstance(parameters, Mapping):
+        raise ValueError("FJSP parameters must be an object")
+    unknown = set(parameters) - DEFAULT_PARAMETERS.keys()
+    if unknown:
+        raise ValueError(f"Unknown FJSP parameters: {', '.join(sorted(map(str, unknown)))}")
+    preset = parameters.get("preset", DEFAULT_PARAMETERS["preset"])
+    if preset is not None and (not isinstance(preset, str) or preset not in PRESETS):
+        raise ValueError(f"preset must be one of {tuple(PRESETS)} or None")
+    p = copy.deepcopy({**DEFAULT_PARAMETERS, **PRESETS.get(preset, {}), **parameters})
+    if p["time_unit"] not in TIME_UNITS:
+        raise ValueError(f"time_unit must be one of {TIME_UNITS}")
+    pause_policy(p)
+    for key, value in p.items():
+        if key.endswith("_probability") and not _probability(value):
+            raise ValueError(f"{key} must be a number in [0, 1]")
+    ratio = _bounds(p["downtime_machine_ratio_range"])
+    if len(ratio) != 2 or not all(map(_probability, ratio)) or not 0 < ratio[0] <= ratio[1]:
+        raise ValueError("downtime_machine_ratio_range must satisfy 0 < lower <= upper <= 1")
+    for key in (
+        "num_jobs", "num_machines", "operations_per_job", "eligible_machines_per_operation",
+        "processing_time_range", "setup_time_range", "release_time_range", "due_date_slack_range",
+        "num_fixture_types", "fixture_capacity_range", "downtime_windows_per_machine",
+        "downtime_duration_range", "downtime_start_range", "break_count_range",
+        "break_duration_range", "working_period_range",
+    ):
+        if key in ("working_period_range", "downtime_start_range") and p[key] is None:
+            continue
+        limits = _bounds(p[key])
+        minimum = 0 if key in ("release_time_range", "due_date_slack_range", "setup_time_range",
+                               "break_count_range", "downtime_start_range") else 1
+        if (len(limits) != 2 or any(type(n) is not int for n in limits)
+                or not minimum <= limits[0] <= limits[1]):
+            raise ValueError(f"{key} requires integers with {minimum} <= lower <= upper")
+    if not isinstance(p["deadlines"], dict) or any(
+        not isinstance(job, str) or type(value) is not int or value < 0
+        for job, value in p["deadlines"].items()
+    ):
+        raise ValueError("deadlines must map job names to nonnegative integers")
+    for field in ("fixture_config", "downtimes"):
+        if p[field] is not None and not isinstance(p[field], dict):
+            raise ValueError(f"{field} must be an object or None")
+    if p["shift_calendar"] is not None and not isinstance(p["shift_calendar"], (list, tuple)):
+        raise ValueError("shift_calendar must be an array or None")
+    return p
+
+
+def _refresh_labels(instance: dict) -> None:
+    features = []
+    if instance.get("fixtures"):
+        features.append("fixture")
+        if any(n > 1 for n in instance.get("fixture_capacities", {}).values()):
+            features.append("multi_fixture")
+    if instance.get("downtimes"):
+        features.append("downtime")
+    if instance.get("shift_calendar"):
+        features.append("shift_calendar")
+    if instance["objective"] == OBJECTIVE_TOTAL_TARDINESS:
+        features.append("tardiness")
+    if any(j.get("deadline") is not None for j in instance["jobs"]):
+        features.append("deadline")
+    instance.update(features=features, variant="_".join(features) or "basic")
+
+
+def without_breaks(instance: dict) -> dict:
+    """Pair an existing instance with the same shop excluding only global breaks."""
+    paired = copy.deepcopy(instance)
+    paired["shift_calendar"] = []
+    _refresh_labels(paired)
+    return paired
+
+
+def _fastest(operation: dict) -> int:
+    return min(t + operation["setup"][m] for m, t in operation["eligible"].items())
+
+
+def _active_window(instance: dict) -> tuple[int, int]:
+    """Estimate the active period using parallel workload and critical-chain bounds."""
+    first = min(j["release"] for j in instance["jobs"])
+    finish = first
+    machine_load = defaultdict(int)
+    fixture_load = defaultdict(int)
+    work = 0
+    for job in instance["jobs"]:
+        chain = job["release"]
+        for op in job["operations"]:
+            duration = _fastest(op)
+            work += duration
+            chain += duration
+            if len(op["eligible"]) == 1:
+                machine_load[next(iter(op["eligible"]))] += duration
+            if op["fixture"] is not None:
+                fixture_load[op["fixture"]] += duration
+        finish = max(finish, chain)
+    fixture_bounds = [math.ceil(load / instance["fixture_capacities"][f])
+                      for f, load in fixture_load.items()]
+    span = max(finish - first, math.ceil(work / len(instance["machines"])),
+               *machine_load.values(), *fixture_bounds)
+    return first, span
+
+
+class Generator:
+    """Sample a complete FJSP problem and build its reference CP-SAT model."""
+
+    without_breaks = staticmethod(without_breaks)
 
     def __init__(self, parameters: dict | None = None, seed: int | None = None):
-        default_parameters = {
-            "num_jobs": (3, 5),
-            "num_machines": (3, 4),
-            "operations_per_job": (2, 4),
-            "processing_time_range": (1, 9),
-            "setup_time_range": (0, 3),
-            "release_time_range": (0, 4),
-            "due_date_slack_range": (0, 4),
-            "fixture_probability": 0.35,
-            "fixture_second_copy_probability": 0.35,
-            "downtime_probability": 0.25,
-            "shift_calendar_probability": 0.25,
-            "tardiness_probability": 0.4,
-        }
-        self.parameters = dict(default_parameters)
-        if parameters:
-            self.parameters.update(parameters)
-        for key, value in self.parameters.items():
-            setattr(self, key, value)
-
+        self.parameters = resolve_parameters(parameters)
+        if seed is not None and type(seed) is not int:
+            raise ValueError("seed must be an integer or None")
+        self.seed = secrets.randbits(63) if seed is None else seed
+        self.rng = random.Random(self.seed)
         self.problem_type = "flexible_job_shop_scheduling"
-        self.seed = seed
-        self.rng = random.Random(seed)
         self.instance: dict | None = None
         self.model: cp_model.CpModel | None = None
         self.status: str | None = None
         self.objective: int | None = None
         self.solve_time: float | None = None
 
-    def _sample(self, value):
-        if isinstance(value, (tuple, list)) and len(value) == 2:
-            return self.rng.randint(int(value[0]), int(value[1]))
-        return int(value)
+    def _sample(self, key: str) -> int:
+        return self.rng.randint(*_bounds(self.parameters[key]))
 
-    def _sample_probability(self, value) -> float:
-        probability = float(value)
-        if not 0.0 <= probability <= 1.0:
-            raise ValueError(f"Probability out of range: {probability}")
-        return probability
+    def _enabled(self, key: str) -> bool:
+        return self.rng.random() < self.parameters[key]
 
-    @staticmethod
-    def _task_max_duration(operation: dict) -> int:
-        setups = operation.get("setup", {})
-        return max(
-            int(setups.get(machine, 0)) + processing_time
-            for machine, processing_time in operation["eligible"].items()
-        )
+    def _jobs(self, machines: list[str], objective: str) -> list[dict]:
+        p = self.parameters
+        count = self._sample("num_jobs")
+        jobs = []
+        operation_counts = [self._sample("operations_per_job") for _ in range(count)]
+        low, high = (min(len(machines), n) for n in _bounds(p["eligible_machines_per_operation"]))
+        option_counts = [self.rng.randint(low, high) for _ in range(sum(operation_counts))]
+        # Use every machine when the requested option limits allow it. Never add
+        # an unrequested alternative to a deliberately single-choice instance.
+        needed = max(len(machines) - sum(option_counts), int(high > 1 and max(option_counts) == 1))
+        for i in self.rng.sample(range(len(option_counts)), len(option_counts)):
+            if needed <= 0:
+                break
+            extra = min(needed, high - option_counts[i])
+            option_counts[i] += extra
+            needed -= extra
+        unused = self.rng.sample(machines, len(machines))
+        for j, size in enumerate(operation_counts, 1):
+            operations = []
+            for k in range(1, size + 1):
+                choices = option_counts.pop()
+                selected = [unused.pop() for _ in range(min(len(unused), choices))]
+                selected += self.rng.sample([m for m in machines if m not in selected], choices - len(selected))
+                eligible = {m: self._sample("processing_time_range") for m in selected}
+                lo, hi = _bounds(p["setup_time_range"])
+                setup = {m: self.rng.randint(max(1, lo), hi) if hi and self._enabled("setup_probability")
+                         else 0 for m in selected}
+                operations.append({"name": f"J{j}-O{k}", "eligible": eligible, "setup": setup, "fixture": None})
+            release = self._sample("release_time_range")
+            due = None
+            if objective == OBJECTIVE_TOTAL_TARDINESS:
+                due = release + sum(map(_fastest, operations)) + self._sample("due_date_slack_range")
+            name = f"J{j}"
+            job = {"name": name, "release": release, "due": due, "operations": operations}
+            if name in p["deadlines"]:
+                job["deadline"] = p["deadlines"][name]
+            jobs.append(job)
+        if set(p["deadlines"]) - {j["name"] for j in jobs}:
+            raise ValueError("deadlines references a job not present in this instance")
+        return jobs
+
+    def _fixtures(self, jobs: list[dict]) -> dict[str, int]:
+        operations = {op["name"]: op for j in jobs for op in j["operations"]}
+        capacities = {}
+        manual = self.parameters["fixture_config"]
+        if manual is not None:
+            for fixture, spec in manual.items():
+                if not isinstance(spec, dict) or set(spec) != {"capacity", "operations"}:
+                    raise ValueError("fixture_config entries need capacity and operations")
+                names = spec["operations"]
+                if not isinstance(names, (tuple, list)) or not names:
+                    raise ValueError(f"{fixture} must be assigned to at least one operation")
+                for name in names:
+                    if not isinstance(name, str) or name not in operations:
+                        raise ValueError(f"{fixture} references unknown operation {name!r}")
+                    if operations[name]["fixture"] is not None:
+                        raise ValueError(f"{name} may use only one fixture type")
+                    operations[name]["fixture"] = fixture
+                capacities[fixture] = spec["capacity"]
+            return capacities
+        if not self._enabled("fixture_probability"):
+            return capacities
+
+        # Seed different jobs first so the shared pool can actually bottleneck.
+        # Dedicated types have one owner and never receive any extra assignments.
+        lo, hi = _bounds(self.parameters["num_fixture_types"])
+        if lo > len(operations):
+            raise ValueError("num_fixture_types exceeds the number of operations")
+        count = self.rng.randint(lo, min(hi, len(operations)))
+        job_name = {op["name"]: j["name"] for j in jobs for op in j["operations"]}
+        remaining = list(operations.values())
+        self.rng.shuffle(remaining)
+        shared = {}
+        for i in range(1, count + 1):
+            fixture = f"F{i}"
+            op = remaining.pop()
+            op["fixture"] = fixture
+            capacities[fixture] = self._sample("fixture_capacity_range")
+            if not self._enabled("dedicated_fixture_probability"):
+                shared[fixture] = {job_name[op["name"]]}
+        for level in range(2, min(len(jobs), max(capacities.values()) + 1) + 1):
+            for fixture, owners in shared.items():
+                if not remaining or level > capacities[fixture] + 1:
+                    continue
+                candidates = [op for op in remaining if job_name[op["name"]] not in owners]
+                if candidates:
+                    op = self.rng.choice(candidates)
+                    op["fixture"] = fixture
+                    owners.add(job_name[op["name"]])
+                    remaining.remove(op)
+        for op in remaining:
+            if shared and self._enabled("fixture_assignment_probability"):
+                op["fixture"] = self.rng.choice(list(shared))
+        return capacities
+
+    def _downtimes(self, machines: list[str], first: int, span: int) -> dict:
+        p = self.parameters
+        if p["downtimes"] is not None:
+            return copy.deepcopy(p["downtimes"])
+        if not self._enabled("downtime_probability"):
+            return {}
+        fraction = self.rng.uniform(*_bounds(p["downtime_machine_ratio_range"]))
+        selected = self.rng.sample(machines, math.ceil(fraction * len(machines)))
+        result = {}
+        for m in selected:
+            count = self._sample("downtime_windows_per_machine")
+            lengths = [self._sample("downtime_duration_range") for _ in range(count)]
+            # Leave a working tick between windows and guarantee the requested count.
+            reserved = sum(lengths[:-1]) + count - 1
+            if p["downtime_start_range"] is None:
+                lo, hi = first, first + max(reserved, span * 4 // 5)
+            else:
+                lo, hi = _bounds(p["downtime_start_range"])
+            if hi - lo < reserved:
+                raise ValueError("downtime_start_range is too short for the sampled nonoverlapping windows")
+            starts = sorted(self.rng.randint(lo, hi - reserved) for _ in range(count))
+            offset = 0
+            result[m] = []
+            for base, length in zip(starts, lengths):
+                start = base + offset
+                result[m].append([start, start + length])
+                offset += length + 1
+        return result
+
+    def _breaks(self, first: int, span: int) -> list:
+        p = self.parameters
+        if p["shift_calendar"] is not None:
+            return copy.deepcopy(p["shift_calendar"])
+        if not self._enabled("shift_calendar_probability"):
+            return []
+        count = self._sample("break_count_range")
+        calendar = []
+        cursor = 0
+        if p["working_period_range"] is None:
+            cursor = first
+        for _ in range(count):
+            if p["working_period_range"] is None:
+                # Keep the first break inside the estimated production interval.
+                work = max(1, round(self.rng.uniform(0.75, 1.25) * span / (count + 1)))
+                if not calendar:
+                    work = min(work, span - 1)
+            else:
+                work = self._sample("working_period_range")
+            start = cursor + work
+            cursor = start + self._sample("break_duration_range")
+            calendar.append([start, cursor])
+        return calendar
 
     def _generate_data(self) -> dict:
-        num_jobs = self._sample(self.num_jobs)
-        num_machines = self._sample(self.num_machines)
-        self.num_jobs = num_jobs
-        self.num_machines = num_machines
-        machines = [f"M{i + 1}" for i in range(num_machines)]
-        context_en, context_zh = CONTEXTS[
-            self.rng.randrange(len(CONTEXTS))
-        ]
-        question_style = {
-            "en": self.rng.randrange(3),
-            "zh": self.rng.randrange(3),
+        machines = [f"M{i + 1}" for i in range(self._sample("num_machines"))]
+        objective = (OBJECTIVE_TOTAL_TARDINESS if self._enabled("tardiness_probability")
+                     else OBJECTIVE_MAKESPAN)
+        jobs = self._jobs(machines, objective)
+        capacities = self._fixtures(jobs)
+        context_en, context_zh = self.rng.choice(CONTEXTS)
+        instance = {
+            "context_en": context_en, "context_zh": context_zh,
+            "difficulty": self.parameters["preset"] or "default",
+            "question_style": {lang: self.rng.randrange(STYLE_COUNT) for lang in ("en", "zh")},
+            "time_unit": self.parameters["time_unit"], "objective": objective,
+            "pause_policy": self.parameters["pause_policy"],
+            "machines": machines, "jobs": jobs,
+            "fixtures": list(capacities), "fixture_capacities": capacities,
         }
-
-        jobs = []
-        for job_id in range(num_jobs):
-            release = self._sample(self.release_time_range)
-            operation_count = self._sample(self.operations_per_job)
-            operations = []
-            for operation_id in range(operation_count):
-                num_options = self.rng.randint(
-                    1, min(3, num_machines)
-                )
-                eligible_machines = self.rng.sample(machines, num_options)
-                eligible = {
-                    machine: self._sample(self.processing_time_range)
-                    for machine in eligible_machines
-                }
-                setup = {
-                    machine: self._sample(self.setup_time_range)
-                    for machine in eligible
-                }
-                operations.append(
-                    {
-                        "name": f"J{job_id + 1}-O{operation_id + 1}",
-                        "eligible": eligible,
-                        "setup": setup,
-                        "fixture": None,
-                    }
-                )
-            jobs.append(
-                {
-                    "name": f"J{job_id + 1}",
-                    "release": release,
-                    "due": None,
-                    "operations": operations,
-                }
-            )
-
-        all_operations = [
-            operation for job in jobs for operation in job["operations"]
-        ]
-
-        # Make every listed machine usable.
-        used_machines = {
-            machine
-            for operation in all_operations
-            for machine in operation["eligible"]
-        }
-        for machine in machines:
-            if machine not in used_machines:
-                operation = self.rng.choice(all_operations)
-                operation["eligible"][machine] = self._sample(
-                    self.processing_time_range
-                )
-                operation["setup"][machine] = self._sample(
-                    self.setup_time_range
-                )
-                used_machines.add(machine)
-
-        # Ensure the instance is genuinely flexible.
-        if all(len(operation["eligible"]) == 1 for operation in all_operations):
-            operation = self.rng.choice(all_operations)
-            candidates = [
-                machine for machine in machines if machine not in operation["eligible"]
-            ]
-            if candidates:
-                new_machine = self.rng.choice(candidates)
-                operation["eligible"][new_machine] = self._sample(
-                    self.processing_time_range
-                )
-                operation["setup"][new_machine] = self._sample(
-                    self.setup_time_range
-                )
-
-        # Setup times are always part of the new schema.  Ensure at least
-        # one positive setup time so every instance exercises the constraint.
-        if not any(
-            setup_time > 0
-            for operation in all_operations
-            for setup_time in operation["setup"].values()
-        ):
-            operation = self.rng.choice(all_operations)
-            machine = self.rng.choice(list(operation["eligible"]))
-            operation["setup"][machine] = max(
-                1, self._sample(self.setup_time_range)
-            )
-
-        # Shared fixtures.  The schema supports a capacity of 1 or 2 copies.
-        fixture_probability = self._sample_probability(
-            self.fixture_probability
-        )
-        has_fixture = self.rng.random() < fixture_probability
-        fixture_capacities: dict[str, int] = {}
-        if has_fixture:
-            first_job, second_job = self.rng.sample(jobs, 2)
-            chosen = [
-                self.rng.choice(first_job["operations"]),
-                self.rng.choice(second_job["operations"]),
-            ]
-            remaining = [op for op in all_operations if op not in chosen]
-            extra_count = self.rng.randint(
-                0, min(2, len(remaining))
-            )
-            chosen.extend(self.rng.sample(remaining, extra_count))
-            for operation in chosen:
-                operation["fixture"] = "F1"
-            fixtures = ["F1"]
-            second_copy_probability = self._sample_probability(
-                self.fixture_second_copy_probability
-            )
-            fixture_capacities["F1"] = (
-                2 if self.rng.random() < second_copy_probability else 1
-            )
-        else:
-            fixtures = []
-
-        # Machine availability / downtime windows.
-        downtime_probability = self._sample_probability(
-            self.downtime_probability
-        )
-        has_downtime = self.rng.random() < downtime_probability
-        downtimes: dict[str, list[tuple[int, int]]] = {}
-        if has_downtime:
-            window_count = 1 if self.rng.random() < 0.75 else 2
-            for _ in range(window_count):
-                machine = self.rng.choice(machines)
-                start = self.rng.randint(2, 10)
-                duration = self.rng.randint(1, 3)
-                end = start + duration
-                existing = downtimes.setdefault(machine, [])
-                if all(
-                    not (start < current_end and current_start < end)
-                    for current_start, current_end in existing
-                ):
-                    existing.append((start, end))
-            downtimes = {
-                machine: sorted(windows)
-                for machine, windows in sorted(downtimes.items())
-                if windows
-            }
-            has_downtime = bool(downtimes)
-
-        # Objective: makespan or total tardiness (with job due dates).
-        tardiness_probability = self._sample_probability(
-            self.tardiness_probability
-        )
-        objective = (
-            OBJECTIVE_TOTAL_TARDINESS
-            if self.rng.random() < tardiness_probability
-            else OBJECTIVE_MAKESPAN
-        )
-        if objective == OBJECTIVE_TOTAL_TARDINESS:
-            slack_range = self.due_date_slack_range
-            for job in jobs:
-                min_job_duration = sum(
-                    min(
-                        operation["setup"][machine]
-                        + operation["eligible"][machine]
-                        for machine in operation["eligible"]
-                    )
-                    for operation in job["operations"]
-                )
-                job["due"] = (
-                    job["release"]
-                    + min_job_duration
-                    + self._sample(slack_range)
-                )
-
-        # Global shift calendar.  We generate two or three long shifts with
-        # one or two shared breaks.  The first shift is always long enough to
-        # contain all release times, so the horizon remains valid.
-        shift_probability = self._sample_probability(
-            self.shift_calendar_probability
-        )
-        has_shift = self.rng.random() < shift_probability
-        shift_calendar: list[tuple[int, int]] = []
-        if has_shift:
-            max_task_duration = max(
-                self._task_max_duration(operation)
-                for operation in all_operations
-            )
-            max_release = max(job["release"] for job in jobs)
-            total_max_duration = sum(
-                self._task_max_duration(operation)
-                for operation in all_operations
-            )
-            total_downtime = sum(
-                end - start
-                for windows in downtimes.values()
-                for start, end in windows
-            )
-            num_shifts = self.rng.randint(2, 3)
-            break_length = self.rng.randint(1, 2)
-            shift_length = max(
-                max_task_duration + 2,
-                max_release + 1,
-                math.ceil((total_max_duration + total_downtime) / num_shifts)
-                + 1,
-                8,
-            )
-            for index in range(num_shifts - 1):
-                gap_start = (
-                    (index + 1) * shift_length + index * break_length
-                )
-                shift_calendar.append(
-                    (gap_start, gap_start + break_length)
-                )
-
-        features: list[str] = []
-        if has_fixture:
-            features.append("fixture")
-            if any(capacity > 1 for capacity in fixture_capacities.values()):
-                features.append("multi_fixture")
-        if has_downtime:
-            features.append("downtime")
-        if has_shift:
-            features.append("shift_calendar")
-        if objective == OBJECTIVE_TOTAL_TARDINESS:
-            features.append("tardiness")
-        variant = "_".join(features) if features else "basic"
-
-        return {
-            "context_en": context_en,
-            "context_zh": context_zh,
-            "question_style": question_style,
-            "variant": variant,
-            "features": features,
-            "objective": objective,
-            "machines": machines,
-            "jobs": jobs,
-            "fixtures": fixtures,
-            "fixture_capacities": fixture_capacities,
-            "downtimes": downtimes,
-            "shift_calendar": shift_calendar,
-        }
+        # Validate explicit capacities before using them in workload bounds.
+        validate_fjsp_instance(instance)
+        first, span = _active_window(instance)
+        instance["downtimes"] = self._downtimes(machines, first, span)
+        instance["shift_calendar"] = self._breaks(first, span)
+        validate_fjsp_instance(instance)
+        instance["shift_calendar"] = [list(w) for w in instance["shift_calendar"]]
+        instance["downtimes"] = {m: [list(w) for w in windows] for m, windows in instance["downtimes"].items()
+                                 if windows}
+        _refresh_labels(instance)
+        return instance
 
     def generate_instance(self) -> cp_model.CpModel:
-        """Generate an instance and return its CP-SAT model."""
+        """Sample a fresh instance and return its model, clearing prior results."""
+        self.status = self.objective = self.solve_time = None
+        self.instance = self.model = None
         self.instance = self._generate_data()
         self.model = build_cp_model(self.instance)
         return self.model
 
-    def solve(
-        self,
-        time_limit: float = DEFAULT_TIME_LIMIT,
-        num_workers: int = 8,
-        random_seed: int = 0,
-    ) -> int | None:
-        """Solve the generated model with CP-SAT.
-
-        For makespan instances the returned objective is the optimal makespan.
-        For total-tardiness instances it is the optimal total tardiness.
-        """
-        if self.model is None or self.instance is None:
+    def solve(self, time_limit: float = DEFAULT_TIME_LIMIT, num_workers: int = 8,
+              random_seed: int = 0) -> int | None:
+        """Return a found objective, or None; inspect status for optimality."""
+        if self.model is None:
             self.generate_instance()
-        solver = cp_model.CpSolver()
-        solver.parameters.max_time_in_seconds = time_limit
-        solver.parameters.num_search_workers = num_workers
-        solver.parameters.random_seed = random_seed
-        status = solver.solve(self.model)
-        self.status = solver.status_name(status)
-        self.solve_time = solver.wall_time
-        self.objective = (
-            int(round(solver.objective_value))
-            if status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
-            else None
+        self.status, self.objective, self.solve_time = solve_built_model(
+            self.model, time_limit, num_workers, random_seed
         )
         return self.objective
 
     def to_optmath_instance(self) -> dict:
-        """Return an OptMATH-style instance payload for the generated model."""
+        """Expose the problem using the original OptMATH-compatible field names."""
         if self.instance is None:
             raise RuntimeError("generate_instance() must be called first")
         return {
             "subclass": "Flexible Job Shop Scheduling",
             "mathematical_expression": build_mathematical_model(self.instance),
             "lp_data": build_instance_data_text(self.instance, "en"),
-            "status": self.status,
-            "objective": self.objective,
-            "objective_type": self.instance.get("objective", "makespan"),
-            "solve_time": self.solve_time,
+            "status": self.status, "objective": self.objective,
+            "objective_type": self.instance["objective"], "solve_time": self.solve_time,
         }
