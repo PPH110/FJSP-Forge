@@ -1,0 +1,1380 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="753" viewBox="0 0 1410 753" role="img" aria-labelledby="title desc">
+<title id="title">Continuous yarn flow schedule</title><desc id="desc">Lot 20 kg  ·  Actual M1 to M2 start lag 10 min  ·  M5 starts at 15 min. Each bar represents 1 min. Shared height scale: 0–0.9 kg per slot. The two M5 intakes are not extra output.</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}g:hover&gt;rect{stroke:#101d39;stroke-width:1.2}</style>
+<defs><pattern id="setup" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="white" stroke-opacity=".45" stroke-width="2"/></pattern><pattern id="down" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fce5da"/><path d="M0 0L6 6" stroke="#d88b6e"/></pattern></defs>
+<rect x="0.000" y="0.000" width="1410.000" height="753.000" rx="0" fill="#fff"/>
+<rect x="0.000" y="0.000" width="1410.000" height="104.000" rx="0" fill="#142c45"/>
+<text x="38.000" y="45.000" text-anchor="start" font-size="28" font-weight="700" fill="#fff">Continuous yarn flow schedule</text>
+<text x="38.000" y="78.000" text-anchor="start" font-size="16" font-weight="500" fill="#cedce7">Lot 20 kg  ·  Actual M1 to M2 start lag 10 min  ·  M5 starts at 15 min</text>
+<text x="1368.000" y="59.000" text-anchor="end" font-size="28" font-weight="700" fill="#91ead2">55 minutes</text>
+<text x="40.000" y="143.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">minutes</text>
+<text x="1320.000" y="143.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">Total / kg</text>
+<rect x="32.000" y="165.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="198.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 1</text>
+<text x="1320.000" y="198.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">20.0</text>
+<rect x="32.000" y="221.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="254.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 2</text>
+<text x="1320.000" y="254.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">20.0</text>
+<rect x="32.000" y="277.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="310.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 3-1</text>
+<text x="1320.000" y="310.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<rect x="32.000" y="333.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="366.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 4-1</text>
+<text x="1320.000" y="366.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<rect x="32.000" y="389.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="422.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 3-2</text>
+<text x="1320.000" y="422.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<rect x="32.000" y="445.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="478.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 4-2</text>
+<text x="1320.000" y="478.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<rect x="32.000" y="501.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="534.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">machine 5</text>
+<text x="1320.000" y="534.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">20.0</text>
+<rect x="32.000" y="557.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="590.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">M5 intake A</text>
+<text x="1320.000" y="590.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<rect x="32.000" y="613.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="646.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">M5 intake B</text>
+<text x="1320.000" y="646.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">10.0</text>
+<text x="192.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">0</text>
+<rect x="192.000" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="286.545" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">5</text>
+<rect x="286.545" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="381.091" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">10</text>
+<rect x="381.091" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="475.636" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">15</text>
+<rect x="475.636" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="570.182" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">20</text>
+<rect x="570.182" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="664.727" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">25</text>
+<rect x="664.727" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="759.273" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">30</text>
+<rect x="759.273" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="853.818" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">35</text>
+<rect x="853.818" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="948.364" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">40</text>
+<rect x="948.364" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="1042.909" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">45</text>
+<rect x="1042.909" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="1137.455" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">50</text>
+<rect x="1137.455" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="1232.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">55</text>
+<rect x="1232.000" y="151.000" width="1.000" height="530.000" rx="0" fill="#cfdae5"/>
+<text x="40.000" y="728.000" text-anchor="start" font-size="14" font-weight="500" fill="#536a82">Each bar represents 1 min. Shared height scale: 0–0.9 kg per slot. The two M5 intakes are not extra output.</text>
+<g data-stage="stage1" data-slot="0" data-kg="0.1">
+<title>machine 1 · [0, 1) min · 0.1 kg</title>
+<rect x="192.000" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="1" data-kg="0.9">
+<title>machine 1 · [1, 2) min · 0.9 kg</title>
+<rect x="210.909" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="2" data-kg="0.9">
+<title>machine 1 · [2, 3) min · 0.9 kg</title>
+<rect x="229.818" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="3" data-kg="0.9">
+<title>machine 1 · [3, 4) min · 0.9 kg</title>
+<rect x="248.727" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="4" data-kg="0.1">
+<title>machine 1 · [4, 5) min · 0.1 kg</title>
+<rect x="267.636" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="5" data-kg="0.1">
+<title>machine 1 · [5, 6) min · 0.1 kg</title>
+<rect x="286.545" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="6" data-kg="0.9">
+<title>machine 1 · [6, 7) min · 0.9 kg</title>
+<rect x="305.455" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="7" data-kg="0.1">
+<title>machine 1 · [7, 8) min · 0.1 kg</title>
+<rect x="324.364" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="8" data-kg="0.1">
+<title>machine 1 · [8, 9) min · 0.1 kg</title>
+<rect x="343.273" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="9" data-kg="0.1">
+<title>machine 1 · [9, 10) min · 0.1 kg</title>
+<rect x="362.182" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="10" data-kg="0.9">
+<title>machine 1 · [10, 11) min · 0.9 kg</title>
+<rect x="381.091" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="11" data-kg="0.9">
+<title>machine 1 · [11, 12) min · 0.9 kg</title>
+<rect x="400.000" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="12" data-kg="0.9">
+<title>machine 1 · [12, 13) min · 0.9 kg</title>
+<rect x="418.909" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="13" data-kg="0.1">
+<title>machine 1 · [13, 14) min · 0.1 kg</title>
+<rect x="437.818" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="14" data-kg="0.1">
+<title>machine 1 · [14, 15) min · 0.1 kg</title>
+<rect x="456.727" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="15" data-kg="0.1">
+<title>machine 1 · [15, 16) min · 0.1 kg</title>
+<rect x="475.636" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="16" data-kg="0.1">
+<title>machine 1 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="17" data-kg="0.9">
+<title>machine 1 · [17, 18) min · 0.9 kg</title>
+<rect x="513.455" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="18" data-kg="0.1">
+<title>machine 1 · [18, 19) min · 0.1 kg</title>
+<rect x="532.364" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="19" data-kg="0.1">
+<title>machine 1 · [19, 20) min · 0.1 kg</title>
+<rect x="551.273" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="20" data-kg="0.1">
+<title>machine 1 · [20, 21) min · 0.1 kg</title>
+<rect x="570.182" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="21" data-kg="0.9">
+<title>machine 1 · [21, 22) min · 0.9 kg</title>
+<rect x="589.091" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="22" data-kg="0.9">
+<title>machine 1 · [22, 23) min · 0.9 kg</title>
+<rect x="608.000" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="23" data-kg="0.1">
+<title>machine 1 · [23, 24) min · 0.1 kg</title>
+<rect x="626.909" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="24" data-kg="0.9">
+<title>machine 1 · [24, 25) min · 0.9 kg</title>
+<rect x="645.818" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="25" data-kg="0.9">
+<title>machine 1 · [25, 26) min · 0.9 kg</title>
+<rect x="664.727" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="26" data-kg="0.1">
+<title>machine 1 · [26, 27) min · 0.1 kg</title>
+<rect x="683.636" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="27" data-kg="0.9">
+<title>machine 1 · [27, 28) min · 0.9 kg</title>
+<rect x="702.545" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="28" data-kg="0.1">
+<title>machine 1 · [28, 29) min · 0.1 kg</title>
+<rect x="721.455" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="29" data-kg="0.1">
+<title>machine 1 · [29, 30) min · 0.1 kg</title>
+<rect x="740.364" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="30" data-kg="0.5">
+<title>machine 1 · [30, 31) min · 0.5 kg</title>
+<rect x="759.273" y="190.889" width="18.209" height="21.111" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="31" data-kg="0.1">
+<title>machine 1 · [31, 32) min · 0.1 kg</title>
+<rect x="778.182" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="32" data-kg="0.1">
+<title>machine 1 · [32, 33) min · 0.1 kg</title>
+<rect x="797.091" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="33" data-kg="0.1">
+<title>machine 1 · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="34" data-kg="0.5">
+<title>machine 1 · [34, 35) min · 0.5 kg</title>
+<rect x="834.909" y="190.889" width="18.209" height="21.111" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="35" data-kg="0.9">
+<title>machine 1 · [35, 36) min · 0.9 kg</title>
+<rect x="853.818" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="36" data-kg="0.1">
+<title>machine 1 · [36, 37) min · 0.1 kg</title>
+<rect x="872.727" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="37" data-kg="0.9">
+<title>machine 1 · [37, 38) min · 0.9 kg</title>
+<rect x="891.636" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="38" data-kg="0.1">
+<title>machine 1 · [38, 39) min · 0.1 kg</title>
+<rect x="910.545" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="39" data-kg="0.1">
+<title>machine 1 · [39, 40) min · 0.1 kg</title>
+<rect x="929.455" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="40" data-kg="0.9">
+<title>machine 1 · [40, 41) min · 0.9 kg</title>
+<rect x="948.364" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="41" data-kg="0.1">
+<title>machine 1 · [41, 42) min · 0.1 kg</title>
+<rect x="967.273" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="42" data-kg="0.9">
+<title>machine 1 · [42, 43) min · 0.9 kg</title>
+<rect x="986.182" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="43" data-kg="0.1">
+<title>machine 1 · [43, 44) min · 0.1 kg</title>
+<rect x="1005.091" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="44" data-kg="0.9">
+<title>machine 1 · [44, 45) min · 0.9 kg</title>
+<rect x="1024.000" y="174.000" width="18.209" height="38.000" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="45" data-kg="0.1">
+<title>machine 1 · [45, 46) min · 0.1 kg</title>
+<rect x="1042.909" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="46" data-kg="0.1">
+<title>machine 1 · [46, 47) min · 0.1 kg</title>
+<rect x="1061.818" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage1" data-slot="47" data-kg="0.1">
+<title>machine 1 · [47, 48) min · 0.1 kg</title>
+<rect x="1080.727" y="207.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="10" data-kg="0.7">
+<title>machine 2 · [10, 11) min · 0.7 kg</title>
+<rect x="381.091" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="11" data-kg="0.6">
+<title>machine 2 · [11, 12) min · 0.6 kg</title>
+<rect x="400.000" y="242.667" width="18.209" height="25.333" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="12" data-kg="0.7">
+<title>machine 2 · [12, 13) min · 0.7 kg</title>
+<rect x="418.909" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="13" data-kg="0.3">
+<title>machine 2 · [13, 14) min · 0.3 kg</title>
+<rect x="437.818" y="255.333" width="18.209" height="12.667" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="14" data-kg="0.1">
+<title>machine 2 · [14, 15) min · 0.1 kg</title>
+<rect x="456.727" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="15" data-kg="0.7">
+<title>machine 2 · [15, 16) min · 0.7 kg</title>
+<rect x="475.636" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="16" data-kg="0.1">
+<title>machine 2 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="17" data-kg="0.7">
+<title>machine 2 · [17, 18) min · 0.7 kg</title>
+<rect x="513.455" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="18" data-kg="0.7">
+<title>machine 2 · [18, 19) min · 0.7 kg</title>
+<rect x="532.364" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="19" data-kg="0.7">
+<title>machine 2 · [19, 20) min · 0.7 kg</title>
+<rect x="551.273" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="20" data-kg="0.7">
+<title>machine 2 · [20, 21) min · 0.7 kg</title>
+<rect x="570.182" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="21" data-kg="0.7">
+<title>machine 2 · [21, 22) min · 0.7 kg</title>
+<rect x="589.091" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="22" data-kg="0.7">
+<title>machine 2 · [22, 23) min · 0.7 kg</title>
+<rect x="608.000" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="23" data-kg="0.5">
+<title>machine 2 · [23, 24) min · 0.5 kg</title>
+<rect x="626.909" y="246.889" width="18.209" height="21.111" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="24" data-kg="0.7">
+<title>machine 2 · [24, 25) min · 0.7 kg</title>
+<rect x="645.818" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="25" data-kg="0.7">
+<title>machine 2 · [25, 26) min · 0.7 kg</title>
+<rect x="664.727" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="26" data-kg="0.7">
+<title>machine 2 · [26, 27) min · 0.7 kg</title>
+<rect x="683.636" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="27" data-kg="0.7">
+<title>machine 2 · [27, 28) min · 0.7 kg</title>
+<rect x="702.545" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="28" data-kg="0.7">
+<title>machine 2 · [28, 29) min · 0.7 kg</title>
+<rect x="721.455" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="29" data-kg="0.7">
+<title>machine 2 · [29, 30) min · 0.7 kg</title>
+<rect x="740.364" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="30" data-kg="0.7">
+<title>machine 2 · [30, 31) min · 0.7 kg</title>
+<rect x="759.273" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="31" data-kg="0.1">
+<title>machine 2 · [31, 32) min · 0.1 kg</title>
+<rect x="778.182" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="32" data-kg="0.7">
+<title>machine 2 · [32, 33) min · 0.7 kg</title>
+<rect x="797.091" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="33" data-kg="0.1">
+<title>machine 2 · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="34" data-kg="0.5">
+<title>machine 2 · [34, 35) min · 0.5 kg</title>
+<rect x="834.909" y="246.889" width="18.209" height="21.111" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="35" data-kg="0.1">
+<title>machine 2 · [35, 36) min · 0.1 kg</title>
+<rect x="853.818" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="36" data-kg="0.7">
+<title>machine 2 · [36, 37) min · 0.7 kg</title>
+<rect x="872.727" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="37" data-kg="0.7">
+<title>machine 2 · [37, 38) min · 0.7 kg</title>
+<rect x="891.636" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="38" data-kg="0.7">
+<title>machine 2 · [38, 39) min · 0.7 kg</title>
+<rect x="910.545" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="39" data-kg="0.1">
+<title>machine 2 · [39, 40) min · 0.1 kg</title>
+<rect x="929.455" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="40" data-kg="0.1">
+<title>machine 2 · [40, 41) min · 0.1 kg</title>
+<rect x="948.364" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="41" data-kg="0.1">
+<title>machine 2 · [41, 42) min · 0.1 kg</title>
+<rect x="967.273" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="42" data-kg="0.7">
+<title>machine 2 · [42, 43) min · 0.7 kg</title>
+<rect x="986.182" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="43" data-kg="0.7">
+<title>machine 2 · [43, 44) min · 0.7 kg</title>
+<rect x="1005.091" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="44" data-kg="0.1">
+<title>machine 2 · [44, 45) min · 0.1 kg</title>
+<rect x="1024.000" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="45" data-kg="0.7">
+<title>machine 2 · [45, 46) min · 0.7 kg</title>
+<rect x="1042.909" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="46" data-kg="0.7">
+<title>machine 2 · [46, 47) min · 0.7 kg</title>
+<rect x="1061.818" y="238.444" width="18.209" height="29.556" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="47" data-kg="0.3">
+<title>machine 2 · [47, 48) min · 0.3 kg</title>
+<rect x="1080.727" y="255.333" width="18.209" height="12.667" rx="0" fill="#285981"/>
+</g>
+<g data-stage="stage2" data-slot="48" data-kg="0.1">
+<title>machine 2 · [48, 49) min · 0.1 kg</title>
+<rect x="1099.636" y="263.778" width="18.209" height="4.222" rx="0" fill="#285981"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="11" data-kg="0.1">
+<title>machine 3-1 · [11, 12) min · 0.1 kg</title>
+<rect x="400.000" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="12" data-kg="0.2">
+<title>machine 3-1 · [12, 13) min · 0.2 kg</title>
+<rect x="418.909" y="315.556" width="18.209" height="8.444" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="13" data-kg="0.7">
+<title>machine 3-1 · [13, 14) min · 0.7 kg</title>
+<rect x="437.818" y="294.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="14" data-kg="0.1">
+<title>machine 3-1 · [14, 15) min · 0.1 kg</title>
+<rect x="456.727" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="15" data-kg="0.1">
+<title>machine 3-1 · [15, 16) min · 0.1 kg</title>
+<rect x="475.636" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="16" data-kg="0.1">
+<title>machine 3-1 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="17" data-kg="0.1">
+<title>machine 3-1 · [17, 18) min · 0.1 kg</title>
+<rect x="513.455" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="18" data-kg="0.1">
+<title>machine 3-1 · [18, 19) min · 0.1 kg</title>
+<rect x="532.364" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="19" data-kg="0.1">
+<title>machine 3-1 · [19, 20) min · 0.1 kg</title>
+<rect x="551.273" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="20" data-kg="0.1">
+<title>machine 3-1 · [20, 21) min · 0.1 kg</title>
+<rect x="570.182" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="21" data-kg="0.1">
+<title>machine 3-1 · [21, 22) min · 0.1 kg</title>
+<rect x="589.091" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="22" data-kg="0.1">
+<title>machine 3-1 · [22, 23) min · 0.1 kg</title>
+<rect x="608.000" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="23" data-kg="0.1">
+<title>machine 3-1 · [23, 24) min · 0.1 kg</title>
+<rect x="626.909" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="24" data-kg="0.1">
+<title>machine 3-1 · [24, 25) min · 0.1 kg</title>
+<rect x="645.818" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="25" data-kg="0.1">
+<title>machine 3-1 · [25, 26) min · 0.1 kg</title>
+<rect x="664.727" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="26" data-kg="0.1">
+<title>machine 3-1 · [26, 27) min · 0.1 kg</title>
+<rect x="683.636" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="27" data-kg="0.1">
+<title>machine 3-1 · [27, 28) min · 0.1 kg</title>
+<rect x="702.545" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="28" data-kg="0.1">
+<title>machine 3-1 · [28, 29) min · 0.1 kg</title>
+<rect x="721.455" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="29" data-kg="0.1">
+<title>machine 3-1 · [29, 30) min · 0.1 kg</title>
+<rect x="740.364" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="30" data-kg="0.1">
+<title>machine 3-1 · [30, 31) min · 0.1 kg</title>
+<rect x="759.273" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="31" data-kg="0.1">
+<title>machine 3-1 · [31, 32) min · 0.1 kg</title>
+<rect x="778.182" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="32" data-kg="0.1">
+<title>machine 3-1 · [32, 33) min · 0.1 kg</title>
+<rect x="797.091" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="33" data-kg="0.1">
+<title>machine 3-1 · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="34" data-kg="0.1">
+<title>machine 3-1 · [34, 35) min · 0.1 kg</title>
+<rect x="834.909" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="35" data-kg="0.9">
+<title>machine 3-1 · [35, 36) min · 0.9 kg</title>
+<rect x="853.818" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="36" data-kg="0.1">
+<title>machine 3-1 · [36, 37) min · 0.1 kg</title>
+<rect x="872.727" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="37" data-kg="0.3">
+<title>machine 3-1 · [37, 38) min · 0.3 kg</title>
+<rect x="891.636" y="311.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="38" data-kg="0.1">
+<title>machine 3-1 · [38, 39) min · 0.1 kg</title>
+<rect x="910.545" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="39" data-kg="0.1">
+<title>machine 3-1 · [39, 40) min · 0.1 kg</title>
+<rect x="929.455" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="40" data-kg="0.9">
+<title>machine 3-1 · [40, 41) min · 0.9 kg</title>
+<rect x="948.364" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="41" data-kg="0.1">
+<title>machine 3-1 · [41, 42) min · 0.1 kg</title>
+<rect x="967.273" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="42" data-kg="0.5">
+<title>machine 3-1 · [42, 43) min · 0.5 kg</title>
+<rect x="986.182" y="302.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="43" data-kg="0.9">
+<title>machine 3-1 · [43, 44) min · 0.9 kg</title>
+<rect x="1005.091" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="44" data-kg="0.1">
+<title>machine 3-1 · [44, 45) min · 0.1 kg</title>
+<rect x="1024.000" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="45" data-kg="0.9">
+<title>machine 3-1 · [45, 46) min · 0.9 kg</title>
+<rect x="1042.909" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="46" data-kg="0.9">
+<title>machine 3-1 · [46, 47) min · 0.9 kg</title>
+<rect x="1061.818" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="47" data-kg="0.1">
+<title>machine 3-1 · [47, 48) min · 0.1 kg</title>
+<rect x="1080.727" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="48" data-kg="0.9">
+<title>machine 3-1 · [48, 49) min · 0.9 kg</title>
+<rect x="1099.636" y="286.000" width="18.209" height="38.000" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage3" data-slot="49" data-kg="0.1">
+<title>machine 3-1 · [49, 50) min · 0.1 kg</title>
+<rect x="1118.545" y="319.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="13" data-kg="0.3">
+<title>machine 4-1 · [13, 14) min · 0.3 kg</title>
+<rect x="437.818" y="367.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="14" data-kg="0.7">
+<title>machine 4-1 · [14, 15) min · 0.7 kg</title>
+<rect x="456.727" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="15" data-kg="0.1">
+<title>machine 4-1 · [15, 16) min · 0.1 kg</title>
+<rect x="475.636" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="16" data-kg="0.1">
+<title>machine 4-1 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="17" data-kg="0.1">
+<title>machine 4-1 · [17, 18) min · 0.1 kg</title>
+<rect x="513.455" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="18" data-kg="0.1">
+<title>machine 4-1 · [18, 19) min · 0.1 kg</title>
+<rect x="532.364" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="19" data-kg="0.1">
+<title>machine 4-1 · [19, 20) min · 0.1 kg</title>
+<rect x="551.273" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="20" data-kg="0.1">
+<title>machine 4-1 · [20, 21) min · 0.1 kg</title>
+<rect x="570.182" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="21" data-kg="0.1">
+<title>machine 4-1 · [21, 22) min · 0.1 kg</title>
+<rect x="589.091" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="22" data-kg="0.1">
+<title>machine 4-1 · [22, 23) min · 0.1 kg</title>
+<rect x="608.000" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="23" data-kg="0.1">
+<title>machine 4-1 · [23, 24) min · 0.1 kg</title>
+<rect x="626.909" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="24" data-kg="0.1">
+<title>machine 4-1 · [24, 25) min · 0.1 kg</title>
+<rect x="645.818" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="25" data-kg="0.1">
+<title>machine 4-1 · [25, 26) min · 0.1 kg</title>
+<rect x="664.727" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="26" data-kg="0.1">
+<title>machine 4-1 · [26, 27) min · 0.1 kg</title>
+<rect x="683.636" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="27" data-kg="0.1">
+<title>machine 4-1 · [27, 28) min · 0.1 kg</title>
+<rect x="702.545" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="28" data-kg="0.1">
+<title>machine 4-1 · [28, 29) min · 0.1 kg</title>
+<rect x="721.455" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="29" data-kg="0.1">
+<title>machine 4-1 · [29, 30) min · 0.1 kg</title>
+<rect x="740.364" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="30" data-kg="0.1">
+<title>machine 4-1 · [30, 31) min · 0.1 kg</title>
+<rect x="759.273" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="31" data-kg="0.1">
+<title>machine 4-1 · [31, 32) min · 0.1 kg</title>
+<rect x="778.182" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="32" data-kg="0.1">
+<title>machine 4-1 · [32, 33) min · 0.1 kg</title>
+<rect x="797.091" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="33" data-kg="0.1">
+<title>machine 4-1 · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="34" data-kg="0.1">
+<title>machine 4-1 · [34, 35) min · 0.1 kg</title>
+<rect x="834.909" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="35" data-kg="0.1">
+<title>machine 4-1 · [35, 36) min · 0.1 kg</title>
+<rect x="853.818" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="36" data-kg="0.1">
+<title>machine 4-1 · [36, 37) min · 0.1 kg</title>
+<rect x="872.727" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="37" data-kg="0.7">
+<title>machine 4-1 · [37, 38) min · 0.7 kg</title>
+<rect x="891.636" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="38" data-kg="0.5">
+<title>machine 4-1 · [38, 39) min · 0.5 kg</title>
+<rect x="910.545" y="358.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="39" data-kg="0.1">
+<title>machine 4-1 · [39, 40) min · 0.1 kg</title>
+<rect x="929.455" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="40" data-kg="0.1">
+<title>machine 4-1 · [40, 41) min · 0.1 kg</title>
+<rect x="948.364" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="41" data-kg="0.7">
+<title>machine 4-1 · [41, 42) min · 0.7 kg</title>
+<rect x="967.273" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="42" data-kg="0.1">
+<title>machine 4-1 · [42, 43) min · 0.1 kg</title>
+<rect x="986.182" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="43" data-kg="0.7">
+<title>machine 4-1 · [43, 44) min · 0.7 kg</title>
+<rect x="1005.091" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="44" data-kg="0.7">
+<title>machine 4-1 · [44, 45) min · 0.7 kg</title>
+<rect x="1024.000" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="45" data-kg="0.1">
+<title>machine 4-1 · [45, 46) min · 0.1 kg</title>
+<rect x="1042.909" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="46" data-kg="0.1">
+<title>machine 4-1 · [46, 47) min · 0.1 kg</title>
+<rect x="1061.818" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="47" data-kg="0.7">
+<title>machine 4-1 · [47, 48) min · 0.7 kg</title>
+<rect x="1080.727" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="48" data-kg="0.5">
+<title>machine 4-1 · [48, 49) min · 0.5 kg</title>
+<rect x="1099.636" y="358.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="49" data-kg="0.1">
+<title>machine 4-1 · [49, 50) min · 0.1 kg</title>
+<rect x="1118.545" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="50" data-kg="0.6">
+<title>machine 4-1 · [50, 51) min · 0.6 kg</title>
+<rect x="1137.455" y="354.667" width="18.209" height="25.333" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="51" data-kg="0.1">
+<title>machine 4-1 · [51, 52) min · 0.1 kg</title>
+<rect x="1156.364" y="375.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="52" data-kg="0.7">
+<title>machine 4-1 · [52, 53) min · 0.7 kg</title>
+<rect x="1175.273" y="350.444" width="18.209" height="29.556" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_a_stage4" data-slot="53" data-kg="0.3">
+<title>machine 4-1 · [53, 54) min · 0.3 kg</title>
+<rect x="1194.182" y="367.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="12" data-kg="0.2">
+<title>machine 3-2 · [12, 13) min · 0.2 kg</title>
+<rect x="418.909" y="427.556" width="18.209" height="8.444" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="13" data-kg="0.8">
+<title>machine 3-2 · [13, 14) min · 0.8 kg</title>
+<rect x="437.818" y="402.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="14" data-kg="0.1">
+<title>machine 3-2 · [14, 15) min · 0.1 kg</title>
+<rect x="456.727" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="15" data-kg="0.1">
+<title>machine 3-2 · [15, 16) min · 0.1 kg</title>
+<rect x="475.636" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="16" data-kg="0.1">
+<title>machine 3-2 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="17" data-kg="0.1">
+<title>machine 3-2 · [17, 18) min · 0.1 kg</title>
+<rect x="513.455" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="18" data-kg="0.1">
+<title>machine 3-2 · [18, 19) min · 0.1 kg</title>
+<rect x="532.364" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="19" data-kg="0.4">
+<title>machine 3-2 · [19, 20) min · 0.4 kg</title>
+<rect x="551.273" y="419.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="20" data-kg="0.4">
+<title>machine 3-2 · [20, 21) min · 0.4 kg</title>
+<rect x="570.182" y="419.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="21" data-kg="0.9">
+<title>machine 3-2 · [21, 22) min · 0.9 kg</title>
+<rect x="589.091" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="22" data-kg="0.1">
+<title>machine 3-2 · [22, 23) min · 0.1 kg</title>
+<rect x="608.000" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="23" data-kg="0.5">
+<title>machine 3-2 · [23, 24) min · 0.5 kg</title>
+<rect x="626.909" y="414.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="24" data-kg="0.1">
+<title>machine 3-2 · [24, 25) min · 0.1 kg</title>
+<rect x="645.818" y="431.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="25" data-kg="0.9">
+<title>machine 3-2 · [25, 26) min · 0.9 kg</title>
+<rect x="664.727" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="26" data-kg="0.9">
+<title>machine 3-2 · [26, 27) min · 0.9 kg</title>
+<rect x="683.636" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="27" data-kg="0.9">
+<title>machine 3-2 · [27, 28) min · 0.9 kg</title>
+<rect x="702.545" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="28" data-kg="0.9">
+<title>machine 3-2 · [28, 29) min · 0.9 kg</title>
+<rect x="721.455" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="29" data-kg="0.7">
+<title>machine 3-2 · [29, 30) min · 0.7 kg</title>
+<rect x="740.364" y="406.444" width="18.209" height="29.556" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="30" data-kg="0.9">
+<title>machine 3-2 · [30, 31) min · 0.9 kg</title>
+<rect x="759.273" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage3" data-slot="31" data-kg="0.9">
+<title>machine 3-2 · [31, 32) min · 0.9 kg</title>
+<rect x="778.182" y="398.000" width="18.209" height="38.000" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="13" data-kg="0.2">
+<title>machine 4-2 · [13, 14) min · 0.2 kg</title>
+<rect x="437.818" y="483.556" width="18.209" height="8.444" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="14" data-kg="0.8">
+<title>machine 4-2 · [14, 15) min · 0.8 kg</title>
+<rect x="456.727" y="458.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="15" data-kg="0.1">
+<title>machine 4-2 · [15, 16) min · 0.1 kg</title>
+<rect x="475.636" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="16" data-kg="0.1">
+<title>machine 4-2 · [16, 17) min · 0.1 kg</title>
+<rect x="494.545" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="17" data-kg="0.1">
+<title>machine 4-2 · [17, 18) min · 0.1 kg</title>
+<rect x="513.455" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="18" data-kg="0.1">
+<title>machine 4-2 · [18, 19) min · 0.1 kg</title>
+<rect x="532.364" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="19" data-kg="0.1">
+<title>machine 4-2 · [19, 20) min · 0.1 kg</title>
+<rect x="551.273" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="20" data-kg="0.4">
+<title>machine 4-2 · [20, 21) min · 0.4 kg</title>
+<rect x="570.182" y="475.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="21" data-kg="0.4">
+<title>machine 4-2 · [21, 22) min · 0.4 kg</title>
+<rect x="589.091" y="475.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="22" data-kg="0.4">
+<title>machine 4-2 · [22, 23) min · 0.4 kg</title>
+<rect x="608.000" y="475.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="23" data-kg="0.6">
+<title>machine 4-2 · [23, 24) min · 0.6 kg</title>
+<rect x="626.909" y="466.667" width="18.209" height="25.333" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="24" data-kg="0.5">
+<title>machine 4-2 · [24, 25) min · 0.5 kg</title>
+<rect x="645.818" y="470.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="25" data-kg="0.1">
+<title>machine 4-2 · [25, 26) min · 0.1 kg</title>
+<rect x="664.727" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="26" data-kg="0.8">
+<title>machine 4-2 · [26, 27) min · 0.8 kg</title>
+<rect x="683.636" y="458.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="27" data-kg="0.8">
+<title>machine 4-2 · [27, 28) min · 0.8 kg</title>
+<rect x="702.545" y="458.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="28" data-kg="0.1">
+<title>machine 4-2 · [28, 29) min · 0.1 kg</title>
+<rect x="721.455" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="29" data-kg="0.5">
+<title>machine 4-2 · [29, 30) min · 0.5 kg</title>
+<rect x="740.364" y="470.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="30" data-kg="0.1">
+<title>machine 4-2 · [30, 31) min · 0.1 kg</title>
+<rect x="759.273" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="31" data-kg="0.8">
+<title>machine 4-2 · [31, 32) min · 0.8 kg</title>
+<rect x="778.182" y="458.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="32" data-kg="0.4">
+<title>machine 4-2 · [32, 33) min · 0.4 kg</title>
+<rect x="797.091" y="475.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="33" data-kg="0.1">
+<title>machine 4-2 · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="34" data-kg="0.8">
+<title>machine 4-2 · [34, 35) min · 0.8 kg</title>
+<rect x="834.909" y="458.222" width="18.209" height="33.778" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="35" data-kg="0.1">
+<title>machine 4-2 · [35, 36) min · 0.1 kg</title>
+<rect x="853.818" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="36" data-kg="0.1">
+<title>machine 4-2 · [36, 37) min · 0.1 kg</title>
+<rect x="872.727" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="37" data-kg="0.1">
+<title>machine 4-2 · [37, 38) min · 0.1 kg</title>
+<rect x="891.636" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="38" data-kg="0.1">
+<title>machine 4-2 · [38, 39) min · 0.1 kg</title>
+<rect x="910.545" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="39" data-kg="0.1">
+<title>machine 4-2 · [39, 40) min · 0.1 kg</title>
+<rect x="929.455" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="40" data-kg="0.1">
+<title>machine 4-2 · [40, 41) min · 0.1 kg</title>
+<rect x="948.364" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="41" data-kg="0.1">
+<title>machine 4-2 · [41, 42) min · 0.1 kg</title>
+<rect x="967.273" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="42" data-kg="0.1">
+<title>machine 4-2 · [42, 43) min · 0.1 kg</title>
+<rect x="986.182" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="43" data-kg="0.1">
+<title>machine 4-2 · [43, 44) min · 0.1 kg</title>
+<rect x="1005.091" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="44" data-kg="0.1">
+<title>machine 4-2 · [44, 45) min · 0.1 kg</title>
+<rect x="1024.000" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="45" data-kg="0.1">
+<title>machine 4-2 · [45, 46) min · 0.1 kg</title>
+<rect x="1042.909" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="46" data-kg="0.1">
+<title>machine 4-2 · [46, 47) min · 0.1 kg</title>
+<rect x="1061.818" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="47" data-kg="0.1">
+<title>machine 4-2 · [47, 48) min · 0.1 kg</title>
+<rect x="1080.727" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="48" data-kg="0.1">
+<title>machine 4-2 · [48, 49) min · 0.1 kg</title>
+<rect x="1099.636" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="49" data-kg="0.1">
+<title>machine 4-2 · [49, 50) min · 0.1 kg</title>
+<rect x="1118.545" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="50" data-kg="0.1">
+<title>machine 4-2 · [50, 51) min · 0.1 kg</title>
+<rect x="1137.455" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="branch_b_stage4" data-slot="51" data-kg="0.1">
+<title>machine 4-2 · [51, 52) min · 0.1 kg</title>
+<rect x="1156.364" y="487.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="stage5" data-slot="15" data-kg="0.5">
+<title>machine 5 · [15, 16) min · 0.5 kg</title>
+<rect x="475.636" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="16" data-kg="0.5">
+<title>machine 5 · [16, 17) min · 0.5 kg</title>
+<rect x="494.545" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="17" data-kg="0.5">
+<title>machine 5 · [17, 18) min · 0.5 kg</title>
+<rect x="513.455" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="18" data-kg="0.5">
+<title>machine 5 · [18, 19) min · 0.5 kg</title>
+<rect x="532.364" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="19" data-kg="0.5">
+<title>machine 5 · [19, 20) min · 0.5 kg</title>
+<rect x="551.273" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="20" data-kg="0.5">
+<title>machine 5 · [20, 21) min · 0.5 kg</title>
+<rect x="570.182" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="21" data-kg="0.5">
+<title>machine 5 · [21, 22) min · 0.5 kg</title>
+<rect x="589.091" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="22" data-kg="0.5">
+<title>machine 5 · [22, 23) min · 0.5 kg</title>
+<rect x="608.000" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="23" data-kg="0.5">
+<title>machine 5 · [23, 24) min · 0.5 kg</title>
+<rect x="626.909" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="24" data-kg="0.5">
+<title>machine 5 · [24, 25) min · 0.5 kg</title>
+<rect x="645.818" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="25" data-kg="0.5">
+<title>machine 5 · [25, 26) min · 0.5 kg</title>
+<rect x="664.727" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="26" data-kg="0.5">
+<title>machine 5 · [26, 27) min · 0.5 kg</title>
+<rect x="683.636" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="27" data-kg="0.5">
+<title>machine 5 · [27, 28) min · 0.5 kg</title>
+<rect x="702.545" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="28" data-kg="0.5">
+<title>machine 5 · [28, 29) min · 0.5 kg</title>
+<rect x="721.455" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="29" data-kg="0.5">
+<title>machine 5 · [29, 30) min · 0.5 kg</title>
+<rect x="740.364" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="30" data-kg="0.5">
+<title>machine 5 · [30, 31) min · 0.5 kg</title>
+<rect x="759.273" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="31" data-kg="0.5">
+<title>machine 5 · [31, 32) min · 0.5 kg</title>
+<rect x="778.182" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="32" data-kg="0.5">
+<title>machine 5 · [32, 33) min · 0.5 kg</title>
+<rect x="797.091" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="33" data-kg="0.5">
+<title>machine 5 · [33, 34) min · 0.5 kg</title>
+<rect x="816.000" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="34" data-kg="0.5">
+<title>machine 5 · [34, 35) min · 0.5 kg</title>
+<rect x="834.909" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="35" data-kg="0.5">
+<title>machine 5 · [35, 36) min · 0.5 kg</title>
+<rect x="853.818" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="36" data-kg="0.5">
+<title>machine 5 · [36, 37) min · 0.5 kg</title>
+<rect x="872.727" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="37" data-kg="0.5">
+<title>machine 5 · [37, 38) min · 0.5 kg</title>
+<rect x="891.636" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="38" data-kg="0.5">
+<title>machine 5 · [38, 39) min · 0.5 kg</title>
+<rect x="910.545" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="39" data-kg="0.5">
+<title>machine 5 · [39, 40) min · 0.5 kg</title>
+<rect x="929.455" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="40" data-kg="0.5">
+<title>machine 5 · [40, 41) min · 0.5 kg</title>
+<rect x="948.364" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="41" data-kg="0.5">
+<title>machine 5 · [41, 42) min · 0.5 kg</title>
+<rect x="967.273" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="42" data-kg="0.5">
+<title>machine 5 · [42, 43) min · 0.5 kg</title>
+<rect x="986.182" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="43" data-kg="0.5">
+<title>machine 5 · [43, 44) min · 0.5 kg</title>
+<rect x="1005.091" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="44" data-kg="0.5">
+<title>machine 5 · [44, 45) min · 0.5 kg</title>
+<rect x="1024.000" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="45" data-kg="0.5">
+<title>machine 5 · [45, 46) min · 0.5 kg</title>
+<rect x="1042.909" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="46" data-kg="0.5">
+<title>machine 5 · [46, 47) min · 0.5 kg</title>
+<rect x="1061.818" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="47" data-kg="0.5">
+<title>machine 5 · [47, 48) min · 0.5 kg</title>
+<rect x="1080.727" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="48" data-kg="0.5">
+<title>machine 5 · [48, 49) min · 0.5 kg</title>
+<rect x="1099.636" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="49" data-kg="0.5">
+<title>machine 5 · [49, 50) min · 0.5 kg</title>
+<rect x="1118.545" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="50" data-kg="0.5">
+<title>machine 5 · [50, 51) min · 0.5 kg</title>
+<rect x="1137.455" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="51" data-kg="0.5">
+<title>machine 5 · [51, 52) min · 0.5 kg</title>
+<rect x="1156.364" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="52" data-kg="0.5">
+<title>machine 5 · [52, 53) min · 0.5 kg</title>
+<rect x="1175.273" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="53" data-kg="0.5">
+<title>machine 5 · [53, 54) min · 0.5 kg</title>
+<rect x="1194.182" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="stage5" data-slot="54" data-kg="0.5">
+<title>machine 5 · [54, 55) min · 0.5 kg</title>
+<rect x="1213.091" y="526.889" width="18.209" height="21.111" rx="0" fill="#5246a0"/>
+</g>
+<g data-stage="intake_a" data-slot="15" data-kg="0.5">
+<title>M5 intake A · [15, 16) min · 0.5 kg</title>
+<rect x="475.636" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="17" data-kg="0.5">
+<title>M5 intake A · [17, 18) min · 0.5 kg</title>
+<rect x="513.455" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="19" data-kg="0.4">
+<title>M5 intake A · [19, 20) min · 0.4 kg</title>
+<rect x="551.273" y="587.111" width="18.209" height="16.889" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="20" data-kg="0.1">
+<title>M5 intake A · [20, 21) min · 0.1 kg</title>
+<rect x="570.182" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="21" data-kg="0.1">
+<title>M5 intake A · [21, 22) min · 0.1 kg</title>
+<rect x="589.091" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="22" data-kg="0.1">
+<title>M5 intake A · [22, 23) min · 0.1 kg</title>
+<rect x="608.000" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="23" data-kg="0.1">
+<title>M5 intake A · [23, 24) min · 0.1 kg</title>
+<rect x="626.909" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="24" data-kg="0.1">
+<title>M5 intake A · [24, 25) min · 0.1 kg</title>
+<rect x="645.818" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="25" data-kg="0.1">
+<title>M5 intake A · [25, 26) min · 0.1 kg</title>
+<rect x="664.727" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="26" data-kg="0.1">
+<title>M5 intake A · [26, 27) min · 0.1 kg</title>
+<rect x="683.636" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="27" data-kg="0.1">
+<title>M5 intake A · [27, 28) min · 0.1 kg</title>
+<rect x="702.545" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="29" data-kg="0.1">
+<title>M5 intake A · [29, 30) min · 0.1 kg</title>
+<rect x="740.364" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="32" data-kg="0.4">
+<title>M5 intake A · [32, 33) min · 0.4 kg</title>
+<rect x="797.091" y="587.111" width="18.209" height="16.889" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="33" data-kg="0.1">
+<title>M5 intake A · [33, 34) min · 0.1 kg</title>
+<rect x="816.000" y="599.778" width="18.209" height="4.222" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="35" data-kg="0.2">
+<title>M5 intake A · [35, 36) min · 0.2 kg</title>
+<rect x="853.818" y="595.556" width="18.209" height="8.444" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="38" data-kg="0.4">
+<title>M5 intake A · [38, 39) min · 0.4 kg</title>
+<rect x="910.545" y="587.111" width="18.209" height="16.889" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="39" data-kg="0.5">
+<title>M5 intake A · [39, 40) min · 0.5 kg</title>
+<rect x="929.455" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="40" data-kg="0.5">
+<title>M5 intake A · [40, 41) min · 0.5 kg</title>
+<rect x="948.364" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="41" data-kg="0.2">
+<title>M5 intake A · [41, 42) min · 0.2 kg</title>
+<rect x="967.273" y="595.556" width="18.209" height="8.444" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="42" data-kg="0.5">
+<title>M5 intake A · [42, 43) min · 0.5 kg</title>
+<rect x="986.182" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="43" data-kg="0.3">
+<title>M5 intake A · [43, 44) min · 0.3 kg</title>
+<rect x="1005.091" y="591.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="44" data-kg="0.5">
+<title>M5 intake A · [44, 45) min · 0.5 kg</title>
+<rect x="1024.000" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="45" data-kg="0.5">
+<title>M5 intake A · [45, 46) min · 0.5 kg</title>
+<rect x="1042.909" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="46" data-kg="0.2">
+<title>M5 intake A · [46, 47) min · 0.2 kg</title>
+<rect x="1061.818" y="595.556" width="18.209" height="8.444" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="47" data-kg="0.4">
+<title>M5 intake A · [47, 48) min · 0.4 kg</title>
+<rect x="1080.727" y="587.111" width="18.209" height="16.889" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="48" data-kg="0.5">
+<title>M5 intake A · [48, 49) min · 0.5 kg</title>
+<rect x="1099.636" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="49" data-kg="0.3">
+<title>M5 intake A · [49, 50) min · 0.3 kg</title>
+<rect x="1118.545" y="591.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="50" data-kg="0.5">
+<title>M5 intake A · [50, 51) min · 0.5 kg</title>
+<rect x="1137.455" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="51" data-kg="0.3">
+<title>M5 intake A · [51, 52) min · 0.3 kg</title>
+<rect x="1156.364" y="591.333" width="18.209" height="12.667" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="52" data-kg="0.4">
+<title>M5 intake A · [52, 53) min · 0.4 kg</title>
+<rect x="1175.273" y="587.111" width="18.209" height="16.889" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="53" data-kg="0.5">
+<title>M5 intake A · [53, 54) min · 0.5 kg</title>
+<rect x="1194.182" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_a" data-slot="54" data-kg="0.5">
+<title>M5 intake A · [54, 55) min · 0.5 kg</title>
+<rect x="1213.091" y="582.889" width="18.209" height="21.111" rx="0" fill="#157871"/>
+</g>
+<g data-stage="intake_b" data-slot="16" data-kg="0.5">
+<title>M5 intake B · [16, 17) min · 0.5 kg</title>
+<rect x="494.545" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="18" data-kg="0.5">
+<title>M5 intake B · [18, 19) min · 0.5 kg</title>
+<rect x="532.364" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="19" data-kg="0.1">
+<title>M5 intake B · [19, 20) min · 0.1 kg</title>
+<rect x="551.273" y="655.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="20" data-kg="0.4">
+<title>M5 intake B · [20, 21) min · 0.4 kg</title>
+<rect x="570.182" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="21" data-kg="0.4">
+<title>M5 intake B · [21, 22) min · 0.4 kg</title>
+<rect x="589.091" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="22" data-kg="0.4">
+<title>M5 intake B · [22, 23) min · 0.4 kg</title>
+<rect x="608.000" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="23" data-kg="0.4">
+<title>M5 intake B · [23, 24) min · 0.4 kg</title>
+<rect x="626.909" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="24" data-kg="0.4">
+<title>M5 intake B · [24, 25) min · 0.4 kg</title>
+<rect x="645.818" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="25" data-kg="0.4">
+<title>M5 intake B · [25, 26) min · 0.4 kg</title>
+<rect x="664.727" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="26" data-kg="0.4">
+<title>M5 intake B · [26, 27) min · 0.4 kg</title>
+<rect x="683.636" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="27" data-kg="0.4">
+<title>M5 intake B · [27, 28) min · 0.4 kg</title>
+<rect x="702.545" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="28" data-kg="0.5">
+<title>M5 intake B · [28, 29) min · 0.5 kg</title>
+<rect x="721.455" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="29" data-kg="0.4">
+<title>M5 intake B · [29, 30) min · 0.4 kg</title>
+<rect x="740.364" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="30" data-kg="0.5">
+<title>M5 intake B · [30, 31) min · 0.5 kg</title>
+<rect x="759.273" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="31" data-kg="0.5">
+<title>M5 intake B · [31, 32) min · 0.5 kg</title>
+<rect x="778.182" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="32" data-kg="0.1">
+<title>M5 intake B · [32, 33) min · 0.1 kg</title>
+<rect x="797.091" y="655.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="33" data-kg="0.4">
+<title>M5 intake B · [33, 34) min · 0.4 kg</title>
+<rect x="816.000" y="643.111" width="18.209" height="16.889" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="34" data-kg="0.5">
+<title>M5 intake B · [34, 35) min · 0.5 kg</title>
+<rect x="834.909" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="35" data-kg="0.3">
+<title>M5 intake B · [35, 36) min · 0.3 kg</title>
+<rect x="853.818" y="647.333" width="18.209" height="12.667" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="36" data-kg="0.5">
+<title>M5 intake B · [36, 37) min · 0.5 kg</title>
+<rect x="872.727" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="37" data-kg="0.5">
+<title>M5 intake B · [37, 38) min · 0.5 kg</title>
+<rect x="891.636" y="638.889" width="18.209" height="21.111" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="38" data-kg="0.1">
+<title>M5 intake B · [38, 39) min · 0.1 kg</title>
+<rect x="910.545" y="655.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="41" data-kg="0.3">
+<title>M5 intake B · [41, 42) min · 0.3 kg</title>
+<rect x="967.273" y="647.333" width="18.209" height="12.667" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="43" data-kg="0.2">
+<title>M5 intake B · [43, 44) min · 0.2 kg</title>
+<rect x="1005.091" y="651.556" width="18.209" height="8.444" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="46" data-kg="0.3">
+<title>M5 intake B · [46, 47) min · 0.3 kg</title>
+<rect x="1061.818" y="647.333" width="18.209" height="12.667" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="47" data-kg="0.1">
+<title>M5 intake B · [47, 48) min · 0.1 kg</title>
+<rect x="1080.727" y="655.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="49" data-kg="0.2">
+<title>M5 intake B · [49, 50) min · 0.2 kg</title>
+<rect x="1118.545" y="651.556" width="18.209" height="8.444" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="51" data-kg="0.2">
+<title>M5 intake B · [51, 52) min · 0.2 kg</title>
+<rect x="1156.364" y="651.556" width="18.209" height="8.444" rx="0" fill="#ae501c"/>
+</g>
+<g data-stage="intake_b" data-slot="52" data-kg="0.1">
+<title>M5 intake B · [52, 53) min · 0.1 kg</title>
+<rect x="1175.273" y="655.778" width="18.209" height="4.222" rx="0" fill="#ae501c"/>
+</g>
+<rect x="40.000" y="689.000" width="25.000" height="14.000" rx="3" fill="#285981"/>
+<text x="74.000" y="701.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">Upstream</text>
+<rect x="253.000" y="689.000" width="25.000" height="14.000" rx="3" fill="#157871"/>
+<text x="287.000" y="701.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">Route A</text>
+<rect x="466.000" y="689.000" width="25.000" height="14.000" rx="3" fill="#ae501c"/>
+<text x="500.000" y="701.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">Route B</text>
+<rect x="679.000" y="689.000" width="25.000" height="14.000" rx="3" fill="#5246a0"/>
+<text x="713.000" y="701.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">Merge</text>
+</svg>

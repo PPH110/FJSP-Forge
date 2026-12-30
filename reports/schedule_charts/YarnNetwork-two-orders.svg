@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="519" viewBox="0 0 1410 519" role="img" aria-labelledby="title desc">
+<title id="title">Yarn production network</title><desc id="desc">4 machines · 2 orders · Objective 6. Order colors · Gray stripes: setup or changeover · Peach: downtime. Hover to inspect quantities.</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}g:hover&gt;rect{stroke:#101d39;stroke-width:1.2}</style>
+<defs><pattern id="setup" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="white" stroke-opacity=".45" stroke-width="2"/></pattern><pattern id="down" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fce5da"/><path d="M0 0L6 6" stroke="#d88b6e"/></pattern></defs>
+<rect x="0.000" y="0.000" width="1410.000" height="519.000" rx="0" fill="#fff"/>
+<rect x="0.000" y="0.000" width="1410.000" height="104.000" rx="0" fill="#142c45"/>
+<text x="38.000" y="45.000" text-anchor="start" font-size="28" font-weight="700" fill="#fff">Yarn production network</text>
+<text x="38.000" y="78.000" text-anchor="start" font-size="16" font-weight="500" fill="#cedce7">4 machines · 2 orders · Objective 6</text>
+<text x="1368.000" y="59.000" text-anchor="end" font-size="28" font-weight="700" fill="#91ead2">10 minutes</text>
+<text x="40.000" y="143.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">minutes</text>
+<text x="1320.000" y="143.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">Total / kg</text>
+<rect x="32.000" y="165.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="198.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">S1</text>
+<text x="1320.000" y="198.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">0.8</text>
+<rect x="32.000" y="221.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="254.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">S2</text>
+<text x="1320.000" y="254.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">0.4</text>
+<rect x="32.000" y="277.000" width="1346.000" height="54.000" rx="6" fill="#f1f5f9"/>
+<text x="44.000" y="310.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">S3</text>
+<text x="1320.000" y="310.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">0.4</text>
+<rect x="32.000" y="333.000" width="1346.000" height="54.000" rx="6" fill="#f9fbfd"/>
+<text x="44.000" y="366.000" text-anchor="start" font-size="16" font-weight="600" fill="#264059">S4</text>
+<text x="1320.000" y="366.000" text-anchor="middle" font-size="16" font-weight="500" fill="#264059">0.8</text>
+<text x="192.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">0</text>
+<rect x="192.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="296.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">1</text>
+<rect x="296.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="400.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">2</text>
+<rect x="400.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="504.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">3</text>
+<rect x="504.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="608.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">4</text>
+<rect x="608.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="712.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">5</text>
+<rect x="712.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="816.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">6</text>
+<rect x="816.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="920.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">7</text>
+<rect x="920.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="1024.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">8</text>
+<rect x="1024.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="1128.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">9</text>
+<rect x="1128.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="1232.000" y="144.000" text-anchor="middle" font-size="14" font-weight="500" fill="#264059">10</text>
+<rect x="1232.000" y="151.000" width="1.000" height="250.000" rx="0" fill="#cfdae5"/>
+<text x="40.000" y="494.000" text-anchor="start" font-size="14" font-weight="500" fill="#536a82">Order colors · Gray stripes: setup or changeover · Peach: downtime. Hover to inspect quantities.</text>
+<g data-preparation="4"><title>Setup or restart [4,5)</title>
+<rect x="608.000" y="178.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="608.000" y="178.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-preparation="5"><title>Setup or restart [5,6)</title>
+<rect x="712.000" y="178.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="712.000" y="178.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-order="A" data-stage="S1" data-slot="0">
+<title>A · [0,1) · 0.2 kg</title>
+<rect x="192.000" y="174.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="A" data-stage="S1" data-slot="1">
+<title>A · [1,2) · 0.2 kg</title>
+<rect x="296.000" y="174.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="B" data-stage="S1" data-slot="6">
+<title>B · [6,7) · 0.2 kg</title>
+<rect x="816.000" y="174.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-order="B" data-stage="S1" data-slot="7">
+<title>B · [7,8) · 0.2 kg</title>
+<rect x="920.000" y="174.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-preparation="6"><title>Setup or restart [6,7)</title>
+<rect x="816.000" y="234.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="816.000" y="234.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-preparation="7"><title>Setup or restart [7,8)</title>
+<rect x="920.000" y="234.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="920.000" y="234.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-order="A" data-stage="S2" data-slot="4">
+<title>A · [4,5) · 0.2 kg</title>
+<rect x="608.000" y="230.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="B" data-stage="S2" data-slot="8">
+<title>B · [8,9) · 0.2 kg</title>
+<rect x="1024.000" y="230.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-preparation="5"><title>Setup or restart [5,6)</title>
+<rect x="712.000" y="290.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="712.000" y="290.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-preparation="6"><title>Setup or restart [6,7)</title>
+<rect x="816.000" y="290.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="816.000" y="290.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-order="A" data-stage="S3" data-slot="1">
+<title>A · [1,2) · 0.2 kg</title>
+<rect x="296.000" y="286.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="B" data-stage="S3" data-slot="7">
+<title>B · [7,8) · 0.2 kg</title>
+<rect x="920.000" y="286.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-preparation="6"><title>Setup or restart [6,7)</title>
+<rect x="816.000" y="346.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="816.000" y="346.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-preparation="7"><title>Setup or restart [7,8)</title>
+<rect x="920.000" y="346.000" width="104.000" height="34.000" rx="0" fill="#607184"/>
+<rect x="920.000" y="346.000" width="104.000" height="34.000" rx="0" fill="url(#setup)"/>
+</g>
+<g data-order="A" data-stage="S4" data-slot="4">
+<title>A · [4,5) · 0.2 kg</title>
+<rect x="608.000" y="342.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="A" data-stage="S4" data-slot="5">
+<title>A · [5,6) · 0.2 kg</title>
+<rect x="712.000" y="342.000" width="99.840" height="38.000" rx="0" fill="#156e71"/>
+</g>
+<g data-order="B" data-stage="S4" data-slot="8">
+<title>B · [8,9) · 0.2 kg</title>
+<rect x="1024.000" y="342.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-order="B" data-stage="S4" data-slot="9">
+<title>B · [9,10) · 0.2 kg</title>
+<rect x="1128.000" y="342.000" width="99.840" height="38.000" rx="0" fill="#3755a8"/>
+</g>
+<g data-break-start="2" data-break-end="4"><title>Shop-wide break: from minute 2 to minute 4 (2 min)</title>
+<rect x="400.000" y="165" width="208.000" height="222" fill="#ffce46" fill-opacity=".76"/>
+<path d="M400.000 165V387 M608.000 165V387" stroke="#854400" stroke-width="2"/>
+<rect x="400.000" y="162.000" width="208.000" height="5.000" rx="0" fill="#854400"/>
+<rect x="400.000" y="385.000" width="208.000" height="5.000" rx="0" fill="#854400"/>
+<path d="M504.000 387V404" stroke="#854400" stroke-width="2"/></g>
+<g data-label-row="0">
+<rect x="291.000" y="404.000" width="426.000" height="30.000" rx="5" fill="#ffce46"/>
+<text x="504.000" y="424.500" text-anchor="middle" font-size="15" font-weight="700" fill="#462500">Shop-wide break: from minute 2 to minute 4 (2 min)</text>
+</g>
+<rect x="40.000" y="455.000" width="24.000" height="14.000" rx="3" fill="#156e71"/>
+<text x="72.000" y="467.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">A · 6 min</text>
+<rect x="304.000" y="455.000" width="24.000" height="14.000" rx="3" fill="#3755a8"/>
+<text x="336.000" y="467.000" text-anchor="start" font-size="14" font-weight="500" fill="#264059">B · 10 min</text>
+</svg>

@@ -1,0 +1,7494 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Continuous yarn flow · Training examples</title><style>
+* {box-sizing:border-box}
+html {font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#172d44;background:#eff5f8}
+body {max-width:1020px;margin:0 auto;padding:1.5rem}
+h1 {font-size:1.6rem;margin:0 0 1.2rem;line-height:1.45;letter-spacing:-.01em}
+article {background:white;padding:1.55rem 2rem 1.75rem;margin-bottom:1.5rem;border:1px solid #d8e4e9;border-radius:8px;overflow-wrap:anywhere;scroll-margin:1rem}
+h2 {color:#116863;font-size:1.28rem;margin:0 0 1.15rem;padding-bottom:.65rem;border-bottom:1px solid #c9d7de;line-height:1.45}
+h3 {font-size:1.06rem;color:#24528c;margin:1.05rem 0 .4rem}h3:last-of-type{color:#10664f}
+h4,h5 {font-size:1.03rem;margin:1.15rem 0 .4rem}p {margin:.45rem 0}
+pre {font:14px/1.52 Consolas,"Liberation Mono",monospace;color:#e4f0f9;background:#142c43;padding:1rem 1.2rem;border-radius:6px;overflow:auto;max-height:18rem;tab-size:4;margin:.75rem 0;white-space:pre}
+code {font-family:Consolas,"Liberation Mono",monospace}p code {font-size:.92em;color:#234a68;background:#edf4f8;padding:.1em .25em}
+math[display=block] {font-size:1.13rem;background:#f5f9fa;overflow:auto;max-width:100%;padding:.9rem;margin:.7rem 0}
+table {width:100%;border-collapse:collapse;margin:.85rem 0;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td {border:1px solid #d3e1e5;padding:.36rem .75rem;text-align:left}th{background:#eaf3f6}tbody tr:nth-child(even){background:#f7fafb}
+details {margin:.65rem 0}summary{cursor:pointer;color:#365b75;font-weight:500;padding:.36rem .7rem;border-radius:5px;background:#f0f6f8}summary:hover{background:#e5eff3}summary:focus-visible{outline:2px solid #116863}
+details[open]>summary{margin-bottom:.5rem} .trials td:not(:first-child), .trials th:not(:first-child){text-align:right}
+.trials .best {color:#075e4c;background:#e7f5ef;font-weight:600}
+@media(max-width:680px){html{font-size:15px}body{padding:.75rem}article{padding:1rem}table{display:block;overflow:auto}th,td{padding:.3rem .5rem}pre{font-size:13px;padding:.75rem}}
+@media print{body,article{padding:0;border:none}article{break-before:page}article:first-of-type{break-before:auto}h1,h2,h3,h4,summary{break-after:avoid}pre{white-space:pre-wrap;max-height:none;background:#fff;color:#193249}}
+</style></head><body><main><h1>Continuous yarn flow · Training examples</h1>
+<article lang="en" id="modeling"><h2>Source problem and solution</h2>
+<h3>Prompt</h3>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+<p>Provide the mathematical model, standalone Python OR-Tools CP-SAT solver code, one verified optimal schedule as JSON, and a brief explanation, in that order. Do not draw a chart.</p>
+<p>Each mass series is [first slot, integer minute vector]. One unit is 0.1 kg. Internal zeros mean no flow.</p>
+<h3>Reference answer</h3>
+<h4>Mathematical model</h4>
+<p>Use <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi></mrow></math> one-minute slots indexed from 0 to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi><mo>-</mo><mn>1</mn></mrow></math>. The lot has <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi><mo>=</mo><mn>200</mn></mrow></math> quanta of 0.1 kg. The machines are <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo>=</mo><mo>{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mi>a</mi><mo>,</mo><mn>4</mn><mi>a</mi><mo>,</mo><mn>3</mn><mi>b</mi><mo>,</mo><mn>4</mn><mi>b</mi><mo>,</mo><mn>5</mn><mo>}</mo></mrow></math>, with directed edges as given in the routing.</p>
+<p><strong>Processing and transfer.</strong> Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></math> denote processed mass, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></math> dispatch and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></math> arrival. All flows and stocks are nonnegative integers. Machine and optional transport rates <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>s</mi></msub><mo>,</mo><msub><mi>v</mi><mi>e</mi></msub></mrow></math> are in kg/hour. Omit individual edge rate limits where unspecified. Round each transfer time up to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>e</mi></msub></mrow></math> slots and take dispatch with negative indices as zero.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>r</mi><mi>s</mi></msub><mo>/</mo><mn>6</mn><mo>,</mo><mspace width="2em"/><msub><mi>d</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>v</mi><mi>e</mi></msub><mo>/</mo><mn>6</mn><mspace width=".33em"/><mtext>(if specified)</mtext><mo>,</mo><mspace width="2em"/><msub><mi>a</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi><mo>-</mo><msub><mi>L</mi><mi>e</mi></msub></mrow></msub><mo>.</mo></mrow></math>
+<p><strong>Inventory balance.</strong> Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>I</mi><mo>,</mo><mi>O</mi><mo>,</mo><mi>W</mi></mrow></math> be input, output and transit stocks. At an intermediate machine, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math> sums arrivals and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math> sums dispatches. Arrivals precede consumption. Dispatch can only use already completed stock. Respect each capacity. All stocks start and end empty except for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi></mrow></math> initial raw quanta at machine 1.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable><mtr><mtd style="text-align:right"><mrow><msub><mi>I</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>I</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msub><mi>I</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>≤</mo><msubsup><mi>B</mi><mi>s</mi><mrow><mi>i</mi><mi>n</mi></mrow></msubsup><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow><msub><mi>O</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>O</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>D</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><msub><mi>D</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msub><mi>O</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>≤</mo><msubsup><mi>B</mi><mi>s</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msubsup><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow><msub><mi>W</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>W</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>a</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><msub><mi>W</mi><mrow><mi>e</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msubsup><mi>B</mi><mi>e</mi><mrow><mi>t</mi><mi>r</mi></mrow></msubsup><mo>.</mo></mrow></mtd></mtr></mtable></math>
+<p><strong>Continuity and starts.</strong> <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mi>s</mi></msub></mrow></math> is the first positive slot, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>s</mi></msub></mrow></math> the boundary following the last one. ITI and transfer time apply separately.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mn>2</mn></msub><mo>≥</mo><msub><mi>F</mi><mn>1</mn></msub><mo>+</mo><mo>⌈</mo><mn>10</mn><mo>⌉</mo><mo>,</mo><mspace width="2em"/><msub><mi>q</mi><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>≥</mo><mn>1</mn><mspace width="1em"/><mo>(</mo><msub><mi>F</mi><mi>s</mi></msub><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>C</mi><mi>s</mi></msub><mo>)</mo><mo>,</mo><mspace width="2em"/><msub><mi>q</mi><mrow><mn>1</mn><mo>,</mo><msub><mi>F</mi><mn>2</mn></msub></mrow></msub><mo>≥</mo><mn>1</mn><mo>.</mo></mrow></math>
+<p>Each of stages 3 and 4 needs at least one slot with simultaneous processing on both routes; the two slots may differ.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>∀</mo><mi>k</mi><mo>∈</mo><mo>{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>}</mo><mo>,</mo><mspace width="1em"/><mo>∃</mo><mi>t</mi><mo>:</mo><mspace width=".33em"/><mo movablelimits="true">min</mo><mo>(</mo><msub><mi>q</mi><mrow><mi>k</mi><mi>a</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>q</mi><mrow><mi>k</mi><mi>b</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>≥</mo><mn>1</mn><mo>.</mo></mrow></math>
+<p><strong>Split and merge.</strong> <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>a</mi></msub><mo>,</mo><msub><mi>Q</mi><mi>b</mi></msub></mrow></math> are the cumulative dispatches from machine 2 to each route. Conserve each route independently without cross-routing. Machine 5 consumes <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>u</mi><mrow><mi>a</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>u</mi><mrow><mi>b</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></math> from separately balanced input buffers.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>Q</mi><mi>a</mi></msub><mo>+</mo><msub><mi>Q</mi><mi>b</mi></msub><mo>=</mo><mi>Q</mi><mo>,</mo><mspace width="2em"/><mn>100</mn><msub><mi>Q</mi><mi>a</mi></msub><mo>=</mo><mn>50</mn><mi>Q</mi><mo>.</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mrow><mn>3</mn><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mrow><mn>4</mn><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>Q</mi><mi>i</mi></msub><mspace width="1em"/><mo>(</mo><mi>i</mi><mo>∈</mo><mo>{</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>}</mo><mo>)</mo><mo>,</mo><mspace width="2em"/><msub><mi>q</mi><mrow><mn>5</mn><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>a</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>b</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>.</mo></mrow></math>
+<p>At the first processing slot of machine 5, let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>a</mi></msub><mo>,</mo><msub><mi>V</mi><mi>b</mi></msub></mrow></math> denote available stock including arrivals before consumption. Require:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mi>a</mi></msub><mo>≥</mo><mn>10</mn><mo>,</mo><mspace width="2em"/><msub><mi>V</mi><mi>b</mi></msub><mo>≥</mo><mn>10</mn><mo>,</mo><mspace width="2em"/><msub><mi>V</mi><mi>a</mi></msub><mo>+</mo><msub><mi>V</mi><mi>b</mi></msub><mo>≥</mo><mn>0</mn><mo>.</mo></mrow></math>
+<p><strong>Objective.</strong> Machines 1, 2 and 5 each process the whole lot. Minimize the completion time at machine 5 in minutes.</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo movablelimits="true">min</mo><msub><mi>C</mi><mn>5</mn></msub><mo>,</mo><mspace width="2em"/><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mrow><mn>1</mn><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mrow><mn>2</mn><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mrow><mn>5</mn><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mi>Q</mi><mo>.</mo></mrow></math>
+<h4>Solver code</h4>
+<pre><code class="python">import json
+import math
+from ortools.sat.python import cp_model
+
+
+def solve_flow(x):
+    if x[&quot;horizon_slots&quot;] is None:
+        # Expand only if the first search window fails. A time limit is not a proof.
+        Q = round(10*x[&quot;lot&quot;][&quot;quantity_kg&quot;])
+        waits = sum(math.ceil(e[&quot;transfer_delay_minutes&quot;]) for e in x[&quot;edges&quot;])
+        lag = math.ceil(x[&quot;iti&quot;].get(&quot;min_start_lag_minutes&quot;,0))
+        windows = list(x.get(&quot;shift_calendar&quot;,[])) + [w for seq in x.get(&quot;downtimes&quot;,{}).values() for w in seq]
+        release = max([x.get(&quot;release_time_minutes&quot;,0),*x.get(&quot;machine_available_from&quot;,{}).values()])
+        prep = sum(x.get(&quot;setup_times&quot;,{}).values())
+        restart = sum(x.get(&quot;restart_times&quot;,{}).values())
+        last = max([release,*(b for a,b in windows)])
+        cap = last + prep + lag + Q*(14+waits+restart)
+        if x.get(&quot;deadline_minutes&quot;) is not None:
+            cap = min(cap,max(1,x[&quot;deadline_minutes&quot;]))
+        rates = [v[&quot;rate_kg_per_hour&quot;] for v in x[&quot;stages&quot;].values()]
+        rates += [e[&quot;transport_rate_kg_per_hour&quot;] for e in x[&quot;edges&quot;] if e.get(&quot;transport_rate_kg_per_hour&quot;)]
+        if shared := x.get(&quot;shared_resources&quot;,{}).get(&quot;transport_rate_kg_per_hour&quot;):
+            rates.append(shared/4)
+        H = min(cap,release+prep+lag+waits+math.ceil(6*Q/min(rates))+10+sum(b-a+restart for a,b in windows))
+        while True:
+            r = solve_flow(dict(x,horizon_slots=H))
+            if r[&quot;status&quot;]!=&quot;INFEASIBLE&quot; or H==cap or r.pop(&quot;permanent&quot;,False):
+                r.pop(&quot;permanent&quot;,None)
+                return r
+            H = min(cap,H*2)
+    # P[s,t] and D[e,t] denote mass processed/dispatched before boundary t.
+    dt, unit, H = x[&quot;slot_minutes&quot;], x[&quot;mass_quantum_kg&quot;], x[&quot;horizon_slots&quot;]
+    if not (math.isfinite(unit) and unit &gt; 0 and dt &gt; 0 and H &gt; 0
+            and int(dt) == dt and int(H) == H):
+        raise ValueError(&quot;time/mass grid and horizon must be finite and positive&quot;)
+    def exact(value):
+        scaled = float(value) / unit
+        if not math.isfinite(scaled) or abs(scaled - round(scaled)) &gt; 1e-8:
+            raise ValueError(&quot;quantity is not exactly representable on the mass grid&quot;)
+        return int(round(scaled))
+    def rate(value):
+        result = exact(float(value) * dt / 60)
+        if result &lt; 1:
+            raise ValueError(&quot;per-slot throughput must be positive&quot;)
+        return result
+    S = (&quot;stage1&quot;, &quot;stage2&quot;, &quot;branch_a_stage3&quot;, &quot;branch_a_stage4&quot;,
+         &quot;branch_b_stage3&quot;, &quot;branch_b_stage4&quot;, &quot;stage5&quot;)
+    E = {(e[&quot;source&quot;], e[&quot;target&quot;]): e for e in x[&quot;edges&quot;]}
+    Q = exact(x[&quot;lot&quot;][&quot;quantity_kg&quot;])
+    R = {s: rate(x[&quot;stages&quot;][s][&quot;rate_kg_per_hour&quot;]) for s in S}
+    L = {e: math.ceil(data[&quot;transfer_delay_minutes&quot;] / dt) for e, data in E.items()}
+    T = {e: Q if data.get(&quot;transport_rate_kg_per_hour&quot;) is None
+         else min(Q, rate(data[&quot;transport_rate_kg_per_hour&quot;])) for e, data in E.items()}
+    B = {e: min(Q, exact(data[&quot;transit_capacity_kg&quot;])) for e, data in E.items()}
+    iti = math.ceil(x[&quot;iti&quot;].get(&quot;min_start_lag_minutes&quot;, 0) / dt)
+    merge, split = x[&quot;merge&quot;], x[&quot;split&quot;]
+    branches = (&quot;a&quot;, &quot;b&quot;)
+    def at(values, t):
+        return values[t] if t &gt;= 0 else 0
+    def envelope(values, cap, delay=0, start=0):
+        made = []
+        for t in range(H):
+            made.append(min(Q, at(made, t-1) + (cap if t &gt;= start else 0), at(values, t-delay)))
+        return made
+    def send_envelope(values, e):
+        sent = []
+        for t in range(H):
+            maximum = min(Q, at(sent, t-1)+T[e], at(values, t-1))
+            if L[e]:
+                maximum = min(maximum, at(sent, t-L[e])+B[e])
+            sent.append(maximum)
+        return sent
+    # These are upper envelopes from a relaxation, never proposed answers.
+    # They may overestimate available mass, giving valid CP variable bounds.
+    upP, upD = {}, {}
+    upP[&quot;stage1&quot;] = [min(Q, (t+1)*R[&quot;stage1&quot;]) for t in range(H)]
+    e12 = (&quot;stage1&quot;, &quot;stage2&quot;)
+    upD[e12] = send_envelope(upP[&quot;stage1&quot;], e12)
+    upP[&quot;stage2&quot;] = envelope([at(upD[e12],t-L[e12]) for t in range(H)], R[&quot;stage2&quot;], start=iti)
+    shares = ((split[&quot;branch_a_fixed_percent&quot;], 100-split[&quot;branch_a_fixed_percent&quot;])
+              if split[&quot;mode&quot;] == &quot;fixed&quot; else (split[&quot;branch_a_max_percent&quot;],100-split[&quot;branch_a_min_percent&quot;]))
+    blend = merge.get(&quot;blend_ratio&quot;)
+    lower_share = [(Q*split[&quot;branch_a_min_percent&quot;]+99)//100,
+                   (Q*(100-split[&quot;branch_a_max_percent&quot;])+99)//100]
+    upper_share = [Q*percent//100 for percent in shares]
+    if split[&quot;mode&quot;] == &quot;fixed&quot;:
+        lower_share = upper_share[:]
+    if blend:
+        denominator = blend[&quot;branch_a_parts&quot;] + blend[&quot;branch_b_parts&quot;]
+        for i,b in enumerate(branches):
+            numerator = Q*blend[f&quot;branch_{b}_parts&quot;]
+            lower_share[i] = max(lower_share[i], (numerator+denominator-1)//denominator)
+            upper_share[i] = min(upper_share[i], numerator//denominator)
+    ready_bound, tails = {}, []
+    for i,b in enumerate(branches):
+        previous = &quot;stage2&quot;
+        for s in (f&quot;branch_{b}_stage3&quot;, f&quot;branch_{b}_stage4&quot;):
+            e = (previous,s)
+            upD[e] = send_envelope(upP[previous],e)
+            upP[s] = [min(upper_share[i],v) for v in
+                      envelope([at(upD[e],t-L[e]) for t in range(H)],R[s])]
+            previous = s
+        e = (previous,&quot;stage5&quot;)
+        upD[e] = send_envelope(upP[previous],e)
+        ready_bound[b] = [at(upD[e],t-L[e]) for t in range(H)]
+        tails.append(3+sum(L[e] for e in ((&quot;stage2&quot;,f&quot;branch_{b}_stage3&quot;),
+                                         (f&quot;branch_{b}_stage3&quot;,previous),(previous,&quot;stage5&quot;))))
+    combined = [min(Q, ready_bound[&quot;a&quot;][t]+ready_bound[&quot;b&quot;][t],
+                    at(upP[&quot;stage2&quot;],t-min(tails))) for t in range(H)]
+    minima = {b: exact(merge.get(&quot;minimum_branch_startup_kg&quot;,{}).get(f&quot;branch_{b}&quot;,0)) for b in branches}
+    threshold = max(1, exact(merge.get(&quot;startup_threshold_kg&quot;,0)), sum(minima.values()))
+    caps = {b:exact(merge[&quot;input_buffer_capacity_kg&quot;][f&quot;branch_{b}&quot;]) for b in branches}
+    policy = x.get(&quot;pause_policy&quot;,&quot;calendar_only&quot;)
+    holds = [*x.get(&quot;shift_calendar&quot;,[]),*x.get(&quot;downtimes&quot;,{}).get(&quot;stage1&quot;,[])]
+    slack = sum(b-a+x.get(&quot;restart_times&quot;,{}).get(&quot;stage1&quot;,0) for a,b in holds) if policy==&quot;calendar_only&quot; else 0
+    if (any(max(lo,minima[b])&gt;hi or minima[b]&gt;caps[b] for b,lo,hi in zip(branches,lower_share,upper_share))
+            or threshold&gt;min(Q,sum(caps.values()))
+            or (x[&quot;assumptions&quot;][&quot;require_pipeline_overlap&quot;] and max(iti,1+L[e12])&gt;=Q+slack and policy!=&quot;flexible&quot;)):
+        return {&quot;status&quot;:&quot;INFEASIBLE&quot;,&quot;objective&quot;:None,&quot;permanent&quot;:True}
+    first_possible = next((t for t in range(H) if combined[t]&gt;=threshold
+                           and all(ready_bound[b][t]&gt;=minima[b] for b in branches)),H)
+    upP[&quot;stage5&quot;] = envelope(combined,R[&quot;stage5&quot;],start=first_possible)
+    lower = next((t+1 for t,v in enumerate(upP[&quot;stage5&quot;]) if v&gt;=Q),H+1)
+    lower = max(lower, math.ceil(Q/R[&quot;stage1&quot;])+1+L[e12]+min(tails),
+                math.ceil(Q/T[e12])+1+L[e12]+min(tails))
+    if lower &gt; H or any(low&gt;high for low,high in zip(lower_share,upper_share)):
+        return {&quot;status&quot;:&quot;INFEASIBLE&quot;, &quot;objective&quot;:None}
+
+    # Accumulate production and dispatch separately so stock is their difference.
+    m = cp_model.CpModel()
+    def cumulative(name, cap, bounds):
+        increments = [m.new_int_var(0,min(Q,cap),f&quot;{name}_{t}&quot;) for t in range(H)]
+        totals = [m.new_constant(0)] + [m.new_int_var(0,bounds[t],f&quot;total_{name}_{t+1}&quot;) for t in range(H)]
+        for t in range(H):
+            m.add(totals[t+1] == totals[t]+increments[t])
+        return increments,totals
+    q, P, d, D = {}, {}, {}, {}
+    for s in S:
+        q[s],P[s] = cumulative(f&quot;process_{s}&quot;,R[s],upP[s])
+    for e in E:
+        d[e],D[e] = cumulative(f&quot;dispatch_{e[0]}_{e[1]}&quot;,T[e],upD[e])
+        if L[e]:
+            for t in range(H+1):
+                m.add(D[e][t]-D[e][max(0,t-L[e])] &lt;= B[e])
+        m.add(D[e][H] == D[e][max(0,H-L[e])])
+    # Only output completed before the current slot may depart.
+    for s in S[:-1]:
+        out = [e for e in E if e[0]==s]
+        cap = exact(x[&quot;stages&quot;][s][&quot;output_buffer_capacity_kg&quot;])
+        for t in range(H):
+            dispatched = sum(D[e][t+1] for e in out)
+            m.add(dispatched &lt;= P[s][t])
+            m.add(P[s][t+1]-dispatched &lt;= cap)
+        m.add(P[s][H] == sum(D[e][H] for e in out))
+    def ready(e,t):
+        return D[e][max(0,t+1-L[e])]
+    for s in S[1:-1]:
+        e = next(e for e in E if e[1]==s)
+        cap = exact(x[&quot;stages&quot;][s][&quot;input_buffer_capacity_kg&quot;])
+        for t in range(H):
+            m.add(P[s][t+1] &lt;= ready(e,t))
+            m.add(ready(e,t)-P[s][t] &lt;= cap)
+        m.add(P[s][H] == D[e][max(0,H-L[e])])
+    a = m.new_int_var(lower_share[0],upper_share[0],&quot;route_a_mass&quot;)
+    b = m.new_int_var(lower_share[1],upper_share[1],&quot;route_b_mass&quot;)
+    m.add(a+b == Q)
+    if blend:
+        m.add(blend[&quot;branch_a_parts&quot;]*b == blend[&quot;branch_b_parts&quot;]*a)
+    amounts = {s: a if s.startswith(&quot;branch_a&quot;) else b if s.startswith(&quot;branch_b&quot;) else Q for s in S}
+    for s in S:
+        m.add(P[s][H] == amounts[s])
+    m.add(a == D[(&quot;stage2&quot;,&quot;branch_a_stage3&quot;)][H])
+    m.add(b == D[(&quot;stage2&quot;,&quot;branch_b_stage3&quot;)][H])
+
+    # First and last positive slots bound each machine&#x27;s run.
+    start, end, first, running = {}, {}, {}, {}
+    for s in S:
+        earliest = next((t for t,v in enumerate(upP[s]) if v&gt;0),H)
+        if earliest&gt;=H:
+            return {&quot;status&quot;:&quot;INFEASIBLE&quot;,&quot;objective&quot;:None}
+        start[s] = m.new_int_var(earliest,H-1,f&quot;start_{s}&quot;)
+        end[s] = m.new_int_var(earliest+1,H,f&quot;end_{s}&quot;)
+        first[s] = [m.new_bool_var(f&quot;first_{s}_{t}&quot;) for t in range(H)]
+        last = [m.new_bool_var(f&quot;last_{s}_{t}&quot;) for t in range(H)]
+        running[s] = [m.new_bool_var(f&quot;positive_{s}_{t}&quot;) for t in range(H)]
+        m.add_exactly_one(first[s]); m.add_exactly_one(last)
+        m.add(start[s] == sum(t*flag for t,flag in enumerate(first[s])))
+        m.add(end[s] == sum((t+1)*flag for t,flag in enumerate(last)))
+        for t in range(H):
+            f,p,last_here = first[s][t],running[s][t],last[t]
+            m.add(P[s][t] == 0).only_enforce_if(f)
+            m.add(q[s][t] &gt;= f)
+            m.add(P[s][t+1] == amounts[s]).only_enforce_if(last_here)
+            m.add(q[s][t] &gt;= last_here)
+            m.add(q[s][t] &gt;= p)
+            m.add(q[s][t] &lt;= R[s]*p)
+        m.add(end[s] &gt; start[s])
+        m.add(R[s]*(end[s]-start[s]) &gt;= amounts[s])
+        if not x[&quot;assumptions&quot;][&quot;machines_can_pause_between_slots&quot;]:
+            m.add(sum(running[s]) == end[s]-start[s])
+    # Calendar-free single-lot schedules may always be translated to start at zero.
+    m.add(start[&quot;stage1&quot;] == 0)
+    m.add(start[&quot;stage2&quot;] &gt;= start[&quot;stage1&quot;]+iti)
+    for e in E:
+        if e[1] != &quot;stage5&quot; or minima[&quot;a&quot; if e[0].startswith(&quot;branch_a&quot;) else &quot;b&quot;]:
+            m.add(start[e[1]] &gt;= start[e[0]]+1+L[e])
+    if x[&quot;assumptions&quot;][&quot;require_pipeline_overlap&quot;]:
+        for t in range(H):
+            m.add(q[&quot;stage1&quot;][t] &gt;= first[&quot;stage2&quot;][t])
+    if x[&quot;assumptions&quot;][&quot;require_parallel_branches&quot;]:
+        for k in (3,4):
+            left,right = f&quot;branch_a_stage{k}&quot;,f&quot;branch_b_stage{k}&quot;
+            witness = [m.new_bool_var(f&quot;overlap_{k}_{t}&quot;) for t in range(H)]
+            m.add_exactly_one(witness)
+            for t in range(H):
+                m.add(q[left][t]&gt;=witness[t]); m.add(q[right][t]&gt;=witness[t])
+
+    # The two feeder stocks are checked before stage 5 consumes either input.
+    consume,C,available = {},{},{}
+    for branch in branches:
+        key,feeder = f&quot;branch_{branch}&quot;,f&quot;branch_{branch}_stage4&quot;
+        e = (feeder,&quot;stage5&quot;)
+        consume[branch],C[branch] = cumulative(f&quot;consume_{branch}&quot;,R[&quot;stage5&quot;],ready_bound[branch])
+        available[branch] = [ready(e,t)-C[branch][t] for t in range(H)]
+        for t in range(H):
+            m.add(consume[branch][t] &lt;= available[branch][t])
+            m.add(available[branch][t] &lt;= exact(merge[&quot;input_buffer_capacity_kg&quot;][key]))
+            m.add(available[branch][t] &gt;= minima[branch]*first[&quot;stage5&quot;][t])
+        m.add(C[branch][H] == D[e][max(0,H-L[e])])
+    for t in range(H):
+        m.add(q[&quot;stage5&quot;][t] == consume[&quot;a&quot;][t]+consume[&quot;b&quot;][t])
+        m.add(available[&quot;a&quot;][t]+available[&quot;b&quot;][t] &gt;= threshold*first[&quot;stage5&quot;][t])
+    # Minimize the boundary immediately after the last positive processing slot.
+    m.add(end[&quot;stage5&quot;] &gt;= lower)
+    m.minimize(end[&quot;stage5&quot;])
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 120.0
+    solver.parameters.num_search_workers = 8
+    solver.parameters.random_seed = 0
+    solver.parameters.cp_model_probing_level = 0
+    solver.parameters.max_presolve_iterations = 1
+    status = solver.solve(m)
+    if status != cp_model.OPTIMAL:
+        return {&quot;status&quot;:solver.status_name(status),&quot;objective&quot;:None,
+                &quot;best_bound&quot;:solver.best_objective_bound}
+    def sparse(values):
+        return [{&quot;slot&quot;:t,&quot;kg&quot;:round(solver.value(value)*unit,10)}
+                for t,value in enumerate(values) if solver.value(value)]
+    finish = solver.value(end[&quot;stage5&quot;])
+    return {&quot;status&quot;:&quot;OPTIMAL&quot;,&quot;objective&quot;:finish,&quot;completion_time_minutes&quot;:finish*dt,
+            &quot;first_processing_slot&quot;:{s:solver.value(start[s]) for s in S},
+            &quot;processing_kg_per_slot&quot;:{s:sparse(q[s]) for s in S},
+            &quot;departures_kg_per_slot&quot;:{f&quot;{e[0]}-&gt;{e[1]}&quot;:sparse(d[e]) for e in E},
+            &quot;stage5_consumption_by_branch_kg_per_slot&quot;:{
+                &quot;branch_a_stage4&quot;:sparse(consume[&quot;a&quot;]),&quot;branch_b_stage4&quot;:sparse(consume[&quot;b&quot;])},
+            &quot;branch_a_total_kg&quot;:round(solver.value(a)*unit,10),
+            &quot;branch_b_total_kg&quot;:round(solver.value(b)*unit,10),
+            &quot;solver_wall_time_seconds&quot;:solver.wall_time}
+
+
+INSTANCE = json.loads(&#x27;{&quot;schema_version&quot;:&quot;yarn-flow&quot;,&quot;time_unit&quot;:&quot;minute&quot;,&quot;slot_minutes&quot;:1,&quot;mass_unit&quot;:&quot;kg&quot;,&quot;mass_quantum_kg&quot;:0.1,&quot;lot&quot;:{&quot;quantity_kg&quot;:20},&quot;stages&quot;:{&quot;stage1&quot;:{&quot;rate_kg_per_hour&quot;:54,&quot;output_buffer_capacity_kg&quot;:20},&quot;stage2&quot;:{&quot;rate_kg_per_hour&quot;:42,&quot;input_buffer_capacity_kg&quot;:20,&quot;output_buffer_capacity_kg&quot;:20},&quot;branch_a_stage3&quot;:{&quot;rate_kg_per_hour&quot;:54,&quot;input_buffer_capacity_kg&quot;:20,&quot;output_buffer_capacity_kg&quot;:20},&quot;branch_a_stage4&quot;:{&quot;rate_kg_per_hour&quot;:42,&quot;input_buffer_capacity_kg&quot;:20,&quot;output_buffer_capacity_kg&quot;:20},&quot;branch_b_stage3&quot;:{&quot;rate_kg_per_hour&quot;:54,&quot;input_buffer_capacity_kg&quot;:20,&quot;output_buffer_capacity_kg&quot;:20},&quot;branch_b_stage4&quot;:{&quot;rate_kg_per_hour&quot;:48,&quot;input_buffer_capacity_kg&quot;:20,&quot;output_buffer_capacity_kg&quot;:20},&quot;stage5&quot;:{&quot;rate_kg_per_hour&quot;:30}},&quot;edges&quot;:[{&quot;source&quot;:&quot;stage1&quot;,&quot;target&quot;:&quot;stage2&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;stage2&quot;,&quot;target&quot;:&quot;branch_a_stage3&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;stage2&quot;,&quot;target&quot;:&quot;branch_b_stage3&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;branch_a_stage3&quot;,&quot;target&quot;:&quot;branch_a_stage4&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;branch_b_stage3&quot;,&quot;target&quot;:&quot;branch_b_stage4&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;branch_a_stage4&quot;,&quot;target&quot;:&quot;stage5&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20},{&quot;source&quot;:&quot;branch_b_stage4&quot;,&quot;target&quot;:&quot;stage5&quot;,&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:null,&quot;transit_capacity_kg&quot;:20}],&quot;iti&quot;:{&quot;from_stage&quot;:&quot;stage1&quot;,&quot;to_stage&quot;:&quot;stage2&quot;,&quot;min_start_lag_minutes&quot;:10,&quot;mode&quot;:&quot;not_before&quot;},&quot;split&quot;:{&quot;mode&quot;:&quot;fixed&quot;,&quot;branch_a_min_percent&quot;:30,&quot;branch_a_max_percent&quot;:70,&quot;branch_a_fixed_percent&quot;:50},&quot;merge&quot;:{&quot;startup_threshold_kg&quot;:0,&quot;input_buffer_capacity_kg&quot;:{&quot;branch_a&quot;:20,&quot;branch_b&quot;:20},&quot;minimum_branch_startup_kg&quot;:{&quot;branch_a&quot;:1,&quot;branch_b&quot;:1},&quot;blend_ratio&quot;:null},&quot;assumptions&quot;:{&quot;lossless&quot;:true,&quot;fifo&quot;:true,&quot;material_divisible_at_mass_quantum&quot;:true,&quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;:true,&quot;machines_can_pause_between_slots&quot;:false,&quot;require_pipeline_overlap&quot;:true,&quot;require_parallel_branches&quot;:true,&quot;setup_times&quot;:false,&quot;batch_processing&quot;:false},&quot;objective&quot;:&quot;minimize_completion_time&quot;,&quot;horizon_slots&quot;:null,&quot;shift_calendar&quot;:[],&quot;downtimes&quot;:{},&quot;pause_policy&quot;:&quot;calendar_only&quot;,&quot;release_time_minutes&quot;:0,&quot;machine_available_from&quot;:{},&quot;setup_times&quot;:{},&quot;restart_times&quot;:{},&quot;allow_anticipatory_setup&quot;:true,&quot;dispatch_during_downtime&quot;:true,&quot;shared_resources&quot;:{},&quot;due_date_minutes&quot;:null,&quot;deadline_minutes&quot;:null,&quot;secondary_objective&quot;:&quot;none&quot;}&#x27;)
+RESULT = solve_flow(INSTANCE)
+print(json.dumps(RESULT, ensure_ascii=False))</code></pre>
+<h4>Schedule</h4>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective&quot;: 55,
+  &quot;completion_time_minutes&quot;: 55,
+  &quot;first_processing_slot&quot;: {
+    &quot;stage1&quot;: 0,
+    &quot;stage2&quot;: 10,
+    &quot;branch_a_stage3&quot;: 11,
+    &quot;branch_a_stage4&quot;: 13,
+    &quot;branch_b_stage3&quot;: 12,
+    &quot;branch_b_stage4&quot;: 13,
+    &quot;stage5&quot;: 15
+  },
+  &quot;processing_kg_per_slot&quot;: {
+    &quot;stage1&quot;: [
+      0,
+      [
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1,
+        1,
+        5,
+        1,
+        1,
+        1,
+        5,
+        9,
+        1,
+        9,
+        1,
+        1,
+        9,
+        1,
+        9,
+        1,
+        9,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        1,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        8,
+        4,
+        1,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage5&quot;: [
+      15,
+      [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    ]
+  },
+  &quot;departures_kg_per_slot&quot;: {
+    &quot;stage1-&gt;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        1,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ],
+    &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        3,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        13,
+        0,
+        0,
+        8,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    ],
+    &quot;branch_a_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        1,
+        8,
+        1,
+        5,
+        1,
+        4,
+        8,
+        0,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+    &quot;branch_a_stage4&quot;: [
+      15,
+      [
+        5,
+        0,
+        5,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        0,
+        0,
+        4,
+        5,
+        5,
+        2,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      16,
+      [
+        5,
+        0,
+        5,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5,
+        5,
+        1,
+        4,
+        5,
+        3,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        0,
+        0,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  &quot;branch_a_total_kg&quot;: 10.0,
+  &quot;branch_b_total_kg&quot;: 10.0,
+  &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+}</code></pre>
+<h4>Explanation</h4>
+<p>Machine 2 starts at minute 10. The two routes supply 10 and 10 kg. Machine 5 finishes all 20 kg at minute 55. Arrivals, stocks, rates and mass balances were checked slot by slot. This completion time is optimal on the specified grid.</p>
+</article>
+<article lang="en" id="physical_ir"><h2>Input extraction</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Return only a JSON object describing the production inputs and objective. Do not solve or include seeds.</p>
+<h3>Reference answer</h3>
+<pre><code class="json">{
+  &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;slot_minutes&quot;: 1,
+  &quot;mass_unit&quot;: &quot;kg&quot;,
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;lot&quot;: {
+    &quot;quantity_kg&quot;: 20
+  },
+  &quot;stages&quot;: {
+    &quot;stage1&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;stage2&quot;: {
+      &quot;rate_kg_per_hour&quot;: 42,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_a_stage3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_a_stage4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 42,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_b_stage3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_b_stage4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 48,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;stage5&quot;: {
+      &quot;rate_kg_per_hour&quot;: 30
+    }
+  },
+  &quot;edges&quot;: [
+    {
+      &quot;source&quot;: &quot;stage1&quot;,
+      &quot;target&quot;: &quot;stage2&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_a_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_b_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage3&quot;,
+      &quot;target&quot;: &quot;branch_a_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage3&quot;,
+      &quot;target&quot;: &quot;branch_b_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    }
+  ],
+  &quot;iti&quot;: {
+    &quot;from_stage&quot;: &quot;stage1&quot;,
+    &quot;to_stage&quot;: &quot;stage2&quot;,
+    &quot;min_start_lag_minutes&quot;: 10,
+    &quot;mode&quot;: &quot;not_before&quot;
+  },
+  &quot;split&quot;: {
+    &quot;mode&quot;: &quot;fixed&quot;,
+    &quot;branch_a_min_percent&quot;: 30,
+    &quot;branch_a_max_percent&quot;: 70,
+    &quot;branch_a_fixed_percent&quot;: 50
+  },
+  &quot;merge&quot;: {
+    &quot;startup_threshold_kg&quot;: 0,
+    &quot;input_buffer_capacity_kg&quot;: {
+      &quot;branch_a&quot;: 20,
+      &quot;branch_b&quot;: 20
+    },
+    &quot;minimum_branch_startup_kg&quot;: {
+      &quot;branch_a&quot;: 1,
+      &quot;branch_b&quot;: 1
+    },
+    &quot;blend_ratio&quot;: null
+  },
+  &quot;assumptions&quot;: {
+    &quot;lossless&quot;: true,
+    &quot;fifo&quot;: true,
+    &quot;material_divisible_at_mass_quantum&quot;: true,
+    &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+    &quot;machines_can_pause_between_slots&quot;: false,
+    &quot;require_pipeline_overlap&quot;: true,
+    &quot;require_parallel_branches&quot;: true,
+    &quot;setup_times&quot;: false,
+    &quot;batch_processing&quot;: false
+  },
+  &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+  &quot;horizon_slots&quot;: null,
+  &quot;shift_calendar&quot;: [],
+  &quot;downtimes&quot;: {},
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;release_time_minutes&quot;: 0,
+  &quot;machine_available_from&quot;: {},
+  &quot;setup_times&quot;: {},
+  &quot;restart_times&quot;: {},
+  &quot;allow_anticipatory_setup&quot;: true,
+  &quot;dispatch_during_downtime&quot;: true,
+  &quot;shared_resources&quot;: {},
+  &quot;due_date_minutes&quot;: null,
+  &quot;deadline_minutes&quot;: null,
+  &quot;secondary_objective&quot;: &quot;none&quot;
+}</code></pre>
+</article>
+<article lang="en" id="schedule"><h2>Schedule generation</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Return only the optimal minute-by-minute schedule JSON: processing, transfers, both feeds, start times, route totals and completion time.</p>
+<p>Each mass series is [first slot, integer minute vector]. One unit is 0.1 kg. Internal zeros mean no flow.</p>
+<h3>Reference answer</h3>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective&quot;: 55,
+  &quot;completion_time_minutes&quot;: 55,
+  &quot;first_processing_slot&quot;: {
+    &quot;stage1&quot;: 0,
+    &quot;stage2&quot;: 10,
+    &quot;branch_a_stage3&quot;: 11,
+    &quot;branch_a_stage4&quot;: 13,
+    &quot;branch_b_stage3&quot;: 12,
+    &quot;branch_b_stage4&quot;: 13,
+    &quot;stage5&quot;: 15
+  },
+  &quot;processing_kg_per_slot&quot;: {
+    &quot;stage1&quot;: [
+      0,
+      [
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1,
+        1,
+        5,
+        1,
+        1,
+        1,
+        5,
+        9,
+        1,
+        9,
+        1,
+        1,
+        9,
+        1,
+        9,
+        1,
+        9,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        1,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        8,
+        4,
+        1,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage5&quot;: [
+      15,
+      [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    ]
+  },
+  &quot;departures_kg_per_slot&quot;: {
+    &quot;stage1-&gt;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        1,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ],
+    &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        3,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        13,
+        0,
+        0,
+        8,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    ],
+    &quot;branch_a_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        1,
+        8,
+        1,
+        5,
+        1,
+        4,
+        8,
+        0,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+    &quot;branch_a_stage4&quot;: [
+      15,
+      [
+        5,
+        0,
+        5,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        0,
+        0,
+        4,
+        5,
+        5,
+        2,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      16,
+      [
+        5,
+        0,
+        5,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5,
+        5,
+        1,
+        4,
+        5,
+        3,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        0,
+        0,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  &quot;branch_a_total_kg&quot;: 10.0,
+  &quot;branch_b_total_kg&quot;: 10.0,
+  &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+}</code></pre>
+</article>
+<article lang="en" id="data_repair"><h2>Input data repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Check the candidate physical inputs against the problem. Explain any discrepancy with evidence and supply a JSON Patch. If correct, explain and return [].</p>
+<pre><code class="json">{
+  &quot;allow_anticipatory_setup&quot;: true,
+  &quot;assumptions&quot;: {
+    &quot;batch_processing&quot;: false,
+    &quot;fifo&quot;: true,
+    &quot;lossless&quot;: true,
+    &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+    &quot;machines_can_pause_between_slots&quot;: false,
+    &quot;material_divisible_at_mass_quantum&quot;: true,
+    &quot;require_parallel_branches&quot;: true,
+    &quot;require_pipeline_overlap&quot;: true,
+    &quot;setup_times&quot;: false
+  },
+  &quot;deadline_minutes&quot;: null,
+  &quot;dispatch_during_downtime&quot;: true,
+  &quot;downtimes&quot;: {},
+  &quot;due_date_minutes&quot;: null,
+  &quot;edges&quot;: [
+    {
+      &quot;source&quot;: &quot;stage1&quot;,
+      &quot;target&quot;: &quot;stage2&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_a_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_b_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage3&quot;,
+      &quot;target&quot;: &quot;branch_a_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage3&quot;,
+      &quot;target&quot;: &quot;branch_b_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transit_capacity_kg&quot;: 20,
+      &quot;transport_rate_kg_per_hour&quot;: null
+    }
+  ],
+  &quot;horizon_slots&quot;: null,
+  &quot;iti&quot;: {
+    &quot;from_stage&quot;: &quot;stage1&quot;,
+    &quot;min_start_lag_minutes&quot;: 10,
+    &quot;mode&quot;: &quot;not_before&quot;,
+    &quot;to_stage&quot;: &quot;stage2&quot;
+  },
+  &quot;lot&quot;: {
+    &quot;quantity_kg&quot;: 20
+  },
+  &quot;machine_available_from&quot;: {},
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;mass_unit&quot;: &quot;kg&quot;,
+  &quot;merge&quot;: {
+    &quot;blend_ratio&quot;: null,
+    &quot;input_buffer_capacity_kg&quot;: {
+      &quot;branch_a&quot;: 20,
+      &quot;branch_b&quot;: 20
+    },
+    &quot;minimum_branch_startup_kg&quot;: {
+      &quot;branch_a&quot;: 1,
+      &quot;branch_b&quot;: 1
+    },
+    &quot;startup_threshold_kg&quot;: 0
+  },
+  &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;release_time_minutes&quot;: 0,
+  &quot;restart_times&quot;: {},
+  &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+  &quot;secondary_objective&quot;: &quot;none&quot;,
+  &quot;setup_times&quot;: {},
+  &quot;shared_resources&quot;: {},
+  &quot;shift_calendar&quot;: [],
+  &quot;slot_minutes&quot;: 1,
+  &quot;split&quot;: {
+    &quot;branch_a_fixed_percent&quot;: 50,
+    &quot;branch_a_max_percent&quot;: 70,
+    &quot;branch_a_min_percent&quot;: 30,
+    &quot;mode&quot;: &quot;fixed&quot;
+  },
+  &quot;stages&quot;: {
+    &quot;branch_a_stage3&quot;: {
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 54
+    },
+    &quot;branch_a_stage4&quot;: {
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 42
+    },
+    &quot;branch_b_stage3&quot;: {
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 54
+    },
+    &quot;branch_b_stage4&quot;: {
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 48
+    },
+    &quot;stage1&quot;: {
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 54
+    },
+    &quot;stage2&quot;: {
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20,
+      &quot;rate_kg_per_hour&quot;: 42
+    },
+    &quot;stage5&quot;: {
+      &quot;rate_kg_per_hour&quot;: 24
+    }
+  },
+  &quot;time_unit&quot;: &quot;minute&quot;
+}</code></pre>
+<h3>Reference answer</h3>
+<p>The specified machine rate (kg/h) is 30.  Replace <code>/stages/stage5/rate_kg_per_hour</code> from 24 with 30; leave other fields unchanged.</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/stages/stage5/rate_kg_per_hour&quot;,
+    &quot;value&quot;: 30
+  }
+]</code></pre>
+</article>
+<article lang="en" id="code_repair"><h2>Solver code repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Audit this constraint against the problem. Explain and return the corrected constraint; preserve it if correct. Mass variables count 0.1 kg quanta and slots start at zero.</p>
+<p>a and b are branch allocations, Q is lot mass, P[s][H] is cumulative processing at horizon H, and amounts[s] is the allocation to s. q denotes processing, R per-slot capacity and consume the two machine-5 feeder withdrawals. start/end are boundaries, running and p are activity flags, first marks initial processing and iti is measured in slots. Release (release) applies to machine 1, x holds the inputs and deadline_minutes is the hard deadline.</p>
+<pre><code class="python">m.add(start[&quot;stage1&quot;] &gt;= start[&quot;stage2&quot;]+iti)</code></pre>
+<h3>Reference answer</h3>
+<p>The candidate excludes a valid schedule and must be corrected. ITI delays machine 2 relative to machine 1, not the reverse. A verified feasible schedule gives <code>start[stage1]=0, start[stage2]=10, iti=10</code>.</p>
+<pre><code class="python">m.add(start[&quot;stage2&quot;] &gt;= start[&quot;stage1&quot;]+iti)</code></pre>
+</article>
+<article lang="en" id="schedule_repair"><h2>Schedule repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Each mass series is [first slot, integer minute vector] in 0.1 kg quanta. Audit the candidate schedule. Slots start at zero; unlisted quantities are zero. Explain any discrepancy with evidence and supply a JSON Patch. If correct, explain and return [].</p>
+<pre><code class="json">{
+  &quot;branch_a_total_kg&quot;: 10.0,
+  &quot;branch_b_total_kg&quot;: 10.0,
+  &quot;completion_time_minutes&quot;: 55,
+  &quot;departures_kg_per_slot&quot;: {
+    &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        3,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_a_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        13,
+        0,
+        0,
+        8,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    ],
+    &quot;branch_b_stage4-&gt;stage5&quot;: [
+      15,
+      [
+        10,
+        0,
+        0,
+        0,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        1,
+        8,
+        1,
+        5,
+        1,
+        4,
+        8,
+        0,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ],
+    &quot;stage1-&gt;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        2,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;stage2-&gt;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ]
+  },
+  &quot;first_processing_slot&quot;: {
+    &quot;branch_a_stage3&quot;: 11,
+    &quot;branch_a_stage4&quot;: 13,
+    &quot;branch_b_stage3&quot;: 12,
+    &quot;branch_b_stage4&quot;: 13,
+    &quot;stage1&quot;: 0,
+    &quot;stage2&quot;: 10,
+    &quot;stage5&quot;: 15
+  },
+  &quot;objective&quot;: 55,
+  &quot;processing_kg_per_slot&quot;: {
+    &quot;branch_a_stage3&quot;: [
+      11,
+      [
+        1,
+        2,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        3,
+        1,
+        1,
+        9,
+        1,
+        5,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1
+      ]
+    ],
+    &quot;branch_a_stage4&quot;: [
+      13,
+      [
+        3,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        7,
+        5,
+        1,
+        1,
+        7,
+        1,
+        7,
+        7,
+        1,
+        1,
+        7,
+        5,
+        1,
+        6,
+        1,
+        7,
+        3
+      ]
+    ],
+    &quot;branch_b_stage3&quot;: [
+      12,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        9,
+        1,
+        5,
+        1,
+        9,
+        9,
+        9,
+        9,
+        7,
+        9,
+        9
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      13,
+      [
+        2,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        6,
+        5,
+        1,
+        8,
+        8,
+        1,
+        5,
+        1,
+        8,
+        4,
+        1,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage1&quot;: [
+      0,
+      [
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        9,
+        1,
+        1,
+        1,
+        1,
+        9,
+        1,
+        1,
+        1,
+        9,
+        9,
+        1,
+        9,
+        9,
+        1,
+        9,
+        1,
+        1,
+        5,
+        1,
+        1,
+        1,
+        5,
+        9,
+        1,
+        9,
+        1,
+        1,
+        9,
+        1,
+        9,
+        1,
+        9,
+        1,
+        1,
+        1
+      ]
+    ],
+    &quot;stage2&quot;: [
+      10,
+      [
+        7,
+        6,
+        7,
+        3,
+        1,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        1,
+        5,
+        1,
+        7,
+        7,
+        7,
+        1,
+        1,
+        1,
+        7,
+        7,
+        1,
+        7,
+        7,
+        3,
+        1
+      ]
+    ],
+    &quot;stage5&quot;: [
+      15,
+      [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    ]
+  },
+  &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+    &quot;branch_a_stage4&quot;: [
+      15,
+      [
+        5,
+        0,
+        5,
+        0,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        4,
+        1,
+        0,
+        2,
+        0,
+        0,
+        4,
+        5,
+        5,
+        2,
+        5,
+        3,
+        5,
+        5,
+        2,
+        4,
+        5,
+        3,
+        5,
+        3,
+        4,
+        5,
+        5
+      ]
+    ],
+    &quot;branch_b_stage4&quot;: [
+      16,
+      [
+        5,
+        0,
+        5,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        5,
+        5,
+        1,
+        4,
+        5,
+        3,
+        5,
+        5,
+        1,
+        0,
+        0,
+        3,
+        0,
+        2,
+        0,
+        0,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+}</code></pre>
+<h3>Reference answer</h3>
+<p>The required dispatch total on stage1-&gt;stage2 is 20 kg. The other slots sum to 19.9 kg; mass balance fixes slot 14 at the difference. Set <code>/departures_kg_per_slot/stage1-&gt;stage2/1/4</code> to 1 quanta.</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/departures_kg_per_slot/stage1-&gt;stage2/1/4&quot;,
+    &quot;value&quot;: 1
+  }
+]</code></pre>
+</article>
+<article lang="en" id="infeasibility"><h2>Feasibility diagnosis</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>A lot of 20 kg of yarn must be processed as one continuous, divisible material stream. The process topology is machine 1 -&gt; machine 2 -&gt; a split into two parallel routes (machine 3-1 -&gt; machine 4-1 and machine 3-2 -&gt; machine 4-2) -&gt; machine 5, where both route outputs are combined into the finished product.</p>
+<p>Time is measured in minutes and mass in kilograms. Scheduling uses 1-minute slots and 0.1 kg mass quanta. A stage&#x27;s stated kg/hour value is a maximum throughput. Machines may pause only for breaks or maintenance. Preserve progress and resume immediately when available, first restarting if required. Otherwise process positive mass every minute until done, at up to the maximum rate. Processing completed within a slot becomes available for dispatch at the next slot boundary. All initial intermediate inventories are zero. Arrivals enter the input buffer at a slot boundary before consumption, so the input capacity must accommodate that boundary inventory.</p>
+<p>Machine 1 must process positive mass in the first processing slot of machine 2. Machines 3-1 and 3-2 must process together in at least one slot. The same applies independently to 4-1 and 4-2.</p>
+<p>- machine 1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 2 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-1 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-1 has a maximum throughput of 42 kg/hour.</p>
+<p>- machine 3-2 has a maximum throughput of 54 kg/hour.</p>
+<p>- machine 4-2 has a maximum throughput of 48 kg/hour.</p>
+<p>- machine 5 has a maximum throughput of 30 kg/hour.</p>
+<p>ITI is a minimum 10-minute lag between the first positive-processing slots of machine 1 and machine 2. This is a start-lag condition; it is separate from material transfer time. A downstream stage can process only material already present in its input inventory.</p>
+<p>Material transfer from machine 1 to machine 2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 2 to machine 3-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-1 to machine 4-1 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 3-2 to machine 4-2 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-1 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>Material transfer from machine 4-2 to machine 5 takes 0 minutes and is rounded up to whole slots. The maximum material in transit on this edge is 20 kg.</p>
+<p>At machine 2, all material must be divided between the two routes. Exactly 50% goes to route 1 (permitted range: 30–70%); the remainder goes to route 2. Each route&#x27;s material must pass through its paired machine 3 and machine 4, so cross-route transfers are forbidden. Before machine 5 starts, its inventories must contain at least 1 kg from route 1 and 1 kg from route 2, and their combined mass must reach 0 kg. It has no fixed blend recipe. Both routes together must deliver all material to machine 5, which must process the full lot.</p>
+<p>Machine 1 draws from the raw lot. Its output buffer holds 20 kg.</p>
+<p>- machine 2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-1: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 3-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- machine 4-2: output buffer 20 kg, input buffer 20 kg.</p>
+<p>- Machine 5 input buffers: route 1 20 kg and route 2 20 kg.</p>
+<p>Processing is lossless. Transfers are FIFO. All material must be accounted for. Buffers and in-transit stock must remain within capacity and end empty. The objective is to minimize the completion time at machine 5.</p>
+<p>The raw lot becomes available at minute 0.</p>
+</details>
+<p>Latest update: set the machine 5 input capacity for route 2 to 0.9 kg. This overrides that one condition only. Determine feasibility, justify your answer and propose a feasible repair if needed. Include each machine&#x27;s first slot and both branch totals for the feasible case.</p>
+<h3>Reference answer</h3>
+<p>Infeasible (INFEASIBLE). Startup needs at least 1 kg on this feeder, but it can hold only 0.9 kg. Restore the machine 5 input capacity for route 2 to 20 kg. A checked schedule after repair finishes in 55 minutes.</p>
+<pre><code class="json">{
+  &quot;branch_a_total_kg&quot;: 10.0,
+  &quot;branch_b_total_kg&quot;: 10.0,
+  &quot;first_processing_slot&quot;: {
+    &quot;branch_a_stage3&quot;: 11,
+    &quot;branch_a_stage4&quot;: 13,
+    &quot;branch_b_stage3&quot;: 12,
+    &quot;branch_b_stage4&quot;: 13,
+    &quot;stage1&quot;: 0,
+    &quot;stage2&quot;: 10,
+    &quot;stage5&quot;: 15
+  }
+}</code></pre>
+</article>
+<article lang="en" id="clarification"><h2>Clarifying missing inputs</h2>
+<h3>Prompt</h3>
+<p>A question mark identifies a missing required value. Ask before scheduling.</p>
+<pre><code class="json">{
+  &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;slot_minutes&quot;: 1,
+  &quot;mass_unit&quot;: &quot;kg&quot;,
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;lot&quot;: {
+    &quot;quantity_kg&quot;: 20
+  },
+  &quot;stages&quot;: {
+    &quot;stage1&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;stage2&quot;: {
+      &quot;rate_kg_per_hour&quot;: 42,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_a_stage3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_a_stage4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 42,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_b_stage3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 54,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;branch_b_stage4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 48,
+      &quot;input_buffer_capacity_kg&quot;: 20,
+      &quot;output_buffer_capacity_kg&quot;: 20
+    },
+    &quot;stage5&quot;: {
+      &quot;rate_kg_per_hour&quot;: &quot;?&quot;
+    }
+  },
+  &quot;edges&quot;: [
+    {
+      &quot;source&quot;: &quot;stage1&quot;,
+      &quot;target&quot;: &quot;stage2&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_a_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;stage2&quot;,
+      &quot;target&quot;: &quot;branch_b_stage3&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage3&quot;,
+      &quot;target&quot;: &quot;branch_a_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage3&quot;,
+      &quot;target&quot;: &quot;branch_b_stage4&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_a_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    },
+    {
+      &quot;source&quot;: &quot;branch_b_stage4&quot;,
+      &quot;target&quot;: &quot;stage5&quot;,
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: null,
+      &quot;transit_capacity_kg&quot;: 20
+    }
+  ],
+  &quot;iti&quot;: {
+    &quot;from_stage&quot;: &quot;stage1&quot;,
+    &quot;to_stage&quot;: &quot;stage2&quot;,
+    &quot;min_start_lag_minutes&quot;: 10,
+    &quot;mode&quot;: &quot;not_before&quot;
+  },
+  &quot;split&quot;: {
+    &quot;mode&quot;: &quot;fixed&quot;,
+    &quot;branch_a_min_percent&quot;: 30,
+    &quot;branch_a_max_percent&quot;: 70,
+    &quot;branch_a_fixed_percent&quot;: 50
+  },
+  &quot;merge&quot;: {
+    &quot;startup_threshold_kg&quot;: 0,
+    &quot;input_buffer_capacity_kg&quot;: {
+      &quot;branch_a&quot;: 20,
+      &quot;branch_b&quot;: 20
+    },
+    &quot;minimum_branch_startup_kg&quot;: {
+      &quot;branch_a&quot;: 1,
+      &quot;branch_b&quot;: 1
+    },
+    &quot;blend_ratio&quot;: null
+  },
+  &quot;assumptions&quot;: {
+    &quot;lossless&quot;: true,
+    &quot;fifo&quot;: true,
+    &quot;material_divisible_at_mass_quantum&quot;: true,
+    &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+    &quot;machines_can_pause_between_slots&quot;: false,
+    &quot;require_pipeline_overlap&quot;: true,
+    &quot;require_parallel_branches&quot;: true,
+    &quot;setup_times&quot;: false,
+    &quot;batch_processing&quot;: false
+  },
+  &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+  &quot;horizon_slots&quot;: null,
+  &quot;shift_calendar&quot;: [],
+  &quot;downtimes&quot;: {},
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;release_time_minutes&quot;: 0,
+  &quot;machine_available_from&quot;: {},
+  &quot;setup_times&quot;: {},
+  &quot;restart_times&quot;: {},
+  &quot;allow_anticipatory_setup&quot;: true,
+  &quot;dispatch_during_downtime&quot;: true,
+  &quot;shared_resources&quot;: {},
+  &quot;due_date_minutes&quot;: null,
+  &quot;deadline_minutes&quot;: null,
+  &quot;secondary_objective&quot;: &quot;none&quot;
+}</code></pre>
+<h3>Reference answer</h3>
+<p>Please provide the maximum throughput of stage5 in kg/h.</p>
+</article>
+<article lang="en" id="counterfactual"><h2>Counterfactual scheduling</h2>
+<h3>Prompt</h3>
+<p>Suppose a shop-wide break during [20,25) was known in advance. Keep all other conditions. Replan from scratch, check the original plan, compare primary optima and provide a schedule or infeasibility. Mass series use [start slot, integer minute vector], in units of 0.1 kg. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs and original schedule</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;slot_minutes&quot;: 1,
+    &quot;mass_unit&quot;: &quot;kg&quot;,
+    &quot;mass_quantum_kg&quot;: 0.1,
+    &quot;lot&quot;: {
+      &quot;quantity_kg&quot;: 20
+    },
+    &quot;stages&quot;: {
+      &quot;stage1&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage2&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 48,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage5&quot;: {
+        &quot;rate_kg_per_hour&quot;: 30
+      }
+    },
+    &quot;edges&quot;: [
+      {
+        &quot;source&quot;: &quot;stage1&quot;,
+        &quot;target&quot;: &quot;stage2&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_a_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_b_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage3&quot;,
+        &quot;target&quot;: &quot;branch_a_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage3&quot;,
+        &quot;target&quot;: &quot;branch_b_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      }
+    ],
+    &quot;iti&quot;: {
+      &quot;from_stage&quot;: &quot;stage1&quot;,
+      &quot;to_stage&quot;: &quot;stage2&quot;,
+      &quot;min_start_lag_minutes&quot;: 10,
+      &quot;mode&quot;: &quot;not_before&quot;
+    },
+    &quot;split&quot;: {
+      &quot;mode&quot;: &quot;fixed&quot;,
+      &quot;branch_a_min_percent&quot;: 30,
+      &quot;branch_a_max_percent&quot;: 70,
+      &quot;branch_a_fixed_percent&quot;: 50
+    },
+    &quot;merge&quot;: {
+      &quot;startup_threshold_kg&quot;: 0,
+      &quot;input_buffer_capacity_kg&quot;: {
+        &quot;branch_a&quot;: 20,
+        &quot;branch_b&quot;: 20
+      },
+      &quot;minimum_branch_startup_kg&quot;: {
+        &quot;branch_a&quot;: 1,
+        &quot;branch_b&quot;: 1
+      },
+      &quot;blend_ratio&quot;: null
+    },
+    &quot;assumptions&quot;: {
+      &quot;lossless&quot;: true,
+      &quot;fifo&quot;: true,
+      &quot;material_divisible_at_mass_quantum&quot;: true,
+      &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+      &quot;machines_can_pause_between_slots&quot;: false,
+      &quot;require_pipeline_overlap&quot;: true,
+      &quot;require_parallel_branches&quot;: true,
+      &quot;setup_times&quot;: false,
+      &quot;batch_processing&quot;: false
+    },
+    &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+    &quot;horizon_slots&quot;: null,
+    &quot;shift_calendar&quot;: [],
+    &quot;downtimes&quot;: {},
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;release_time_minutes&quot;: 0,
+    &quot;machine_available_from&quot;: {},
+    &quot;setup_times&quot;: {},
+    &quot;restart_times&quot;: {},
+    &quot;allow_anticipatory_setup&quot;: true,
+    &quot;dispatch_during_downtime&quot;: true,
+    &quot;shared_resources&quot;: {},
+    &quot;due_date_minutes&quot;: null,
+    &quot;deadline_minutes&quot;: null,
+    &quot;secondary_objective&quot;: &quot;none&quot;
+  },
+  &quot;history&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective&quot;: 55,
+    &quot;completion_time_minutes&quot;: 55,
+    &quot;first_processing_slot&quot;: {
+      &quot;stage1&quot;: 0,
+      &quot;stage2&quot;: 10,
+      &quot;branch_a_stage3&quot;: 11,
+      &quot;branch_a_stage4&quot;: 13,
+      &quot;branch_b_stage3&quot;: 12,
+      &quot;branch_b_stage4&quot;: 13,
+      &quot;stage5&quot;: 15
+    },
+    &quot;processing_kg_per_slot&quot;: {
+      &quot;stage1&quot;: [
+        0,
+        [
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1,
+          1,
+          5,
+          1,
+          1,
+          1,
+          5,
+          9,
+          1,
+          9,
+          1,
+          1,
+          9,
+          1,
+          9,
+          1,
+          9,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          5,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          1,
+          7,
+          1,
+          5,
+          1,
+          7,
+          7,
+          7,
+          1,
+          1,
+          1,
+          7,
+          7,
+          1,
+          7,
+          7,
+          3,
+          1
+        ]
+      ],
+      &quot;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          3,
+          1,
+          1,
+          9,
+          1,
+          5,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1
+        ]
+      ],
+      &quot;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          7,
+          5,
+          1,
+          1,
+          7,
+          1,
+          7,
+          7,
+          1,
+          1,
+          7,
+          5,
+          1,
+          6,
+          1,
+          7,
+          3
+        ]
+      ],
+      &quot;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          9,
+          1,
+          5,
+          1,
+          9,
+          9,
+          9,
+          9,
+          7,
+          9,
+          9
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          6,
+          5,
+          1,
+          8,
+          8,
+          1,
+          5,
+          1,
+          8,
+          4,
+          1,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;stage5&quot;: [
+        15,
+        [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;departures_kg_per_slot&quot;: {
+      &quot;stage1-&gt;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          5,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          1,
+          7,
+          1,
+          5,
+          1,
+          7,
+          7,
+          7,
+          1,
+          1,
+          1,
+          7,
+          7,
+          1,
+          7,
+          7,
+          3,
+          1
+        ]
+      ],
+      &quot;stage2-&gt;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          3,
+          1,
+          1,
+          9,
+          1,
+          5,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1
+        ]
+      ],
+      &quot;stage2-&gt;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          9,
+          1,
+          5,
+          1,
+          9,
+          9,
+          9,
+          9,
+          7,
+          9,
+          9
+        ]
+      ],
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          3,
+          1,
+          1,
+          7,
+          1,
+          7,
+          7,
+          1,
+          1,
+          7,
+          5,
+          1,
+          6,
+          1,
+          7,
+          3
+        ]
+      ],
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          6,
+          5,
+          1,
+          8,
+          8,
+          1,
+          5,
+          1,
+          13,
+          0,
+          0,
+          8,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      ],
+      &quot;branch_a_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          1,
+          0,
+          2,
+          1,
+          1,
+          7,
+          5,
+          1,
+          1,
+          5,
+          3,
+          5,
+          5,
+          2,
+          4,
+          5,
+          3,
+          5,
+          3,
+          4,
+          5,
+          5
+        ]
+      ],
+      &quot;branch_b_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          1,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          8,
+          1,
+          8,
+          1,
+          5,
+          1,
+          4,
+          8,
+          0,
+          5,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          2,
+          1,
+          0,
+          2,
+          1,
+          0,
+          2,
+          0,
+          2,
+          1
+        ]
+      ]
+    },
+    &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+      &quot;branch_a_stage4&quot;: [
+        15,
+        [
+          5,
+          0,
+          5,
+          0,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          4,
+          1,
+          0,
+          2,
+          0,
+          0,
+          4,
+          5,
+          5,
+          2,
+          5,
+          3,
+          5,
+          5,
+          2,
+          4,
+          5,
+          3,
+          5,
+          3,
+          4,
+          5,
+          5
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        16,
+        [
+          5,
+          0,
+          5,
+          1,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          4,
+          5,
+          5,
+          1,
+          4,
+          5,
+          3,
+          5,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          2,
+          0,
+          0,
+          3,
+          1,
+          0,
+          2,
+          0,
+          2,
+          1
+        ]
+      ]
+    },
+    &quot;branch_a_total_kg&quot;: 10.0,
+    &quot;branch_b_total_kg&quot;: 10.0,
+    &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The primary optimum changes: 55 → 60 (+5).</p>
+<p>Knowing about the break from minute 20 to 25 allows all processing and transfers to be replanned before production. The lot finishes 5 minutes later.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;minimize_completion_time&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 55,
+  &quot;event&quot;: {
+    &quot;machine&quot;: null,
+    &quot;window&quot;: [
+      20,
+      25
+    ]
+  },
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;original_schedule_feasible&quot;: false,
+  &quot;objective&quot;: 60,
+  &quot;delta&quot;: 5,
+  &quot;effect&quot;: &quot;objective_changed&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective&quot;: 60,
+    &quot;completion_time_minutes&quot;: 60,
+    &quot;first_processing_slot&quot;: {
+      &quot;stage1&quot;: 0,
+      &quot;stage2&quot;: 10,
+      &quot;branch_a_stage3&quot;: 12,
+      &quot;branch_a_stage4&quot;: 13,
+      &quot;branch_b_stage3&quot;: 12,
+      &quot;branch_b_stage4&quot;: 13,
+      &quot;stage5&quot;: 15
+    },
+    &quot;processing_kg_per_slot&quot;: {
+      &quot;stage1&quot;: [
+        0,
+        [
+          6,
+          9,
+          1,
+          1,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          9,
+          6,
+          9,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9
+        ]
+      ],
+      &quot;stage2&quot;: [
+        10,
+        [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          5,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          3,
+          7,
+          7
+        ]
+      ],
+      &quot;branch_a_stage3&quot;: [
+        12,
+        [
+          9,
+          1,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          9,
+          1,
+          5,
+          1,
+          9,
+          1,
+          1,
+          9,
+          1,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4
+        ]
+      ],
+      &quot;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          5,
+          2,
+          7,
+          2,
+          3,
+          1,
+          1,
+          4,
+          1,
+          5,
+          1,
+          4,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          7,
+          2,
+          7,
+          6,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;branch_b_stage3&quot;: [
+        12,
+        [
+          5,
+          5,
+          1,
+          3,
+          1,
+          1,
+          1,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          9,
+          1,
+          3,
+          9,
+          1,
+          1,
+          3,
+          1,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          8
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          5,
+          8,
+          1,
+          1,
+          1,
+          1,
+          5,
+          1,
+          5,
+          4,
+          1,
+          1,
+          1,
+          8,
+          1,
+          8,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          4,
+          1,
+          5,
+          8
+        ]
+      ],
+      &quot;stage5&quot;: [
+        15,
+        [
+          5,
+          5,
+          5,
+          5,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;departures_kg_per_slot&quot;: {
+      &quot;stage1-&gt;stage2&quot;: [
+        2,
+        [
+          15,
+          0,
+          2,
+          0,
+          18,
+          1,
+          1,
+          0,
+          2,
+          0,
+          10,
+          0,
+          0,
+          0,
+          0,
+          7,
+          23,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          11,
+          0,
+          0,
+          14,
+          0,
+          7,
+          9,
+          3,
+          7,
+          14,
+          0,
+          7,
+          7,
+          14,
+          1,
+          2,
+          7
+        ]
+      ],
+      &quot;stage2-&gt;branch_a_stage3&quot;: [
+        12,
+        [
+          9,
+          1,
+          7,
+          1,
+          1,
+          9,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          0,
+          0,
+          1,
+          9,
+          2,
+          0,
+          10,
+          0,
+          14,
+          5,
+          0,
+          1,
+          1,
+          6
+        ]
+      ],
+      &quot;stage2-&gt;branch_b_stage3&quot;: [
+        12,
+        [
+          5,
+          6,
+          0,
+          3,
+          1,
+          6,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          7,
+          0,
+          0,
+          12,
+          0,
+          7,
+          7,
+          0,
+          0,
+          1,
+          13,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          8
+        ]
+      ],
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          2,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          2,
+          0,
+          2,
+          0,
+          10,
+          9,
+          1,
+          5,
+          0,
+          0,
+          0,
+          0,
+          21,
+          0,
+          0,
+          19,
+          1,
+          1,
+          0,
+          0,
+          3,
+          0,
+          4
+        ]
+      ],
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+        13,
+        [
+          5,
+          5,
+          1,
+          3,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          5,
+          12,
+          0,
+          0,
+          0,
+          0,
+          15,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          22,
+          0,
+          2,
+          1,
+          0,
+          2,
+          9,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ],
+      &quot;branch_a_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          5,
+          2,
+          0,
+          0,
+          3,
+          1,
+          5,
+          2,
+          0,
+          9,
+          0,
+          0,
+          5,
+          0,
+          5,
+          5,
+          1,
+          4,
+          0,
+          8,
+          1,
+          1,
+          0,
+          2,
+          0,
+          9,
+          0,
+          13,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      &quot;branch_b_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          5,
+          5,
+          8,
+          0,
+          1,
+          2,
+          1,
+          5,
+          1,
+          5,
+          0,
+          5,
+          0,
+          0,
+          10,
+          1,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          7,
+          1,
+          1,
+          4,
+          1,
+          5,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+      &quot;branch_a_stage4&quot;: [
+        15,
+        [
+          5,
+          2,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          5,
+          0,
+          0,
+          0,
+          5,
+          1,
+          5,
+          2,
+          0,
+          4,
+          5,
+          0,
+          5,
+          0,
+          5,
+          5,
+          0,
+          5,
+          0,
+          0,
+          0,
+          5,
+          5,
+          2,
+          0,
+          4,
+          5,
+          0,
+          0,
+          5,
+          5,
+          0,
+          2,
+          5
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        16,
+        [
+          3,
+          5,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          5,
+          5,
+          5,
+          0,
+          4,
+          0,
+          3,
+          5,
+          1,
+          0,
+          5,
+          0,
+          5,
+          0,
+          0,
+          5,
+          0,
+          5,
+          5,
+          5,
+          0,
+          0,
+          3,
+          5,
+          1,
+          0,
+          5,
+          5,
+          0,
+          0,
+          5,
+          3
+        ]
+      ]
+    },
+    &quot;branch_a_total_kg&quot;: 10.0,
+    &quot;branch_b_total_kg&quot;: 10.0,
+    &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+  }
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="bottleneck_analysis"><h2>Bottleneck analysis</h2>
+<h3>Prompt</h3>
+<p>Run a separate trial for each machine: raise one machine&#x27;s rate by 6 kg/h. List marginal effects on the primary objective and the most beneficial machines. Do not assume a unique bottleneck. Mass series use [start slot, integer minute vector], in units of 0.1 kg. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;slot_minutes&quot;: 1,
+    &quot;mass_unit&quot;: &quot;kg&quot;,
+    &quot;mass_quantum_kg&quot;: 0.1,
+    &quot;lot&quot;: {
+      &quot;quantity_kg&quot;: 20
+    },
+    &quot;stages&quot;: {
+      &quot;stage1&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage2&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 48,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage5&quot;: {
+        &quot;rate_kg_per_hour&quot;: 30
+      }
+    },
+    &quot;edges&quot;: [
+      {
+        &quot;source&quot;: &quot;stage1&quot;,
+        &quot;target&quot;: &quot;stage2&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_a_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_b_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage3&quot;,
+        &quot;target&quot;: &quot;branch_a_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage3&quot;,
+        &quot;target&quot;: &quot;branch_b_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      }
+    ],
+    &quot;iti&quot;: {
+      &quot;from_stage&quot;: &quot;stage1&quot;,
+      &quot;to_stage&quot;: &quot;stage2&quot;,
+      &quot;min_start_lag_minutes&quot;: 10,
+      &quot;mode&quot;: &quot;not_before&quot;
+    },
+    &quot;split&quot;: {
+      &quot;mode&quot;: &quot;fixed&quot;,
+      &quot;branch_a_min_percent&quot;: 30,
+      &quot;branch_a_max_percent&quot;: 70,
+      &quot;branch_a_fixed_percent&quot;: 50
+    },
+    &quot;merge&quot;: {
+      &quot;startup_threshold_kg&quot;: 0,
+      &quot;input_buffer_capacity_kg&quot;: {
+        &quot;branch_a&quot;: 20,
+        &quot;branch_b&quot;: 20
+      },
+      &quot;minimum_branch_startup_kg&quot;: {
+        &quot;branch_a&quot;: 1,
+        &quot;branch_b&quot;: 1
+      },
+      &quot;blend_ratio&quot;: null
+    },
+    &quot;assumptions&quot;: {
+      &quot;lossless&quot;: true,
+      &quot;fifo&quot;: true,
+      &quot;material_divisible_at_mass_quantum&quot;: true,
+      &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+      &quot;machines_can_pause_between_slots&quot;: false,
+      &quot;require_pipeline_overlap&quot;: true,
+      &quot;require_parallel_branches&quot;: true,
+      &quot;setup_times&quot;: false,
+      &quot;batch_processing&quot;: false
+    },
+    &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+    &quot;horizon_slots&quot;: null,
+    &quot;shift_calendar&quot;: [],
+    &quot;downtimes&quot;: {},
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;release_time_minutes&quot;: 0,
+    &quot;machine_available_from&quot;: {},
+    &quot;setup_times&quot;: {},
+    &quot;restart_times&quot;: {},
+    &quot;allow_anticipatory_setup&quot;: true,
+    &quot;dispatch_during_downtime&quot;: true,
+    &quot;shared_resources&quot;: {},
+    &quot;due_date_minutes&quot;: null,
+    &quot;deadline_minutes&quot;: null,
+    &quot;secondary_objective&quot;: &quot;none&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The largest primary-objective reduction in the single-machine trials is 6, achieved by: stage5.</p>
+<table class="trials"><thead><tr><th scope="col">Machine</th><th scope="col">Before (min)</th><th scope="col">After (min)</th><th scope="col">Saved (min)</th></tr></thead><tbody><tr><td>Machine 1</td><td>55</td><td>55</td><td>0</td></tr><tr><td>Machine 2</td><td>55</td><td>55</td><td>0</td></tr><tr><td>Machine 3-1</td><td>55</td><td>55</td><td>0</td></tr><tr><td>Machine 3-2</td><td>55</td><td>55</td><td>0</td></tr><tr><td>Machine 4-1</td><td>55</td><td>55</td><td>0</td></tr><tr><td>Machine 4-2</td><td>55</td><td>55</td><td>0</td></tr><tr class="best"><td>Machine 5</td><td>55</td><td>49</td><td>6</td></tr></tbody></table>
+<details><summary>Trial results</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;minimize_completion_time&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 55,
+  &quot;trials&quot;: [
+    {
+      &quot;machine&quot;: &quot;branch_a_stage3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_a_stage4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_b_stage3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_b_stage4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage1&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage2&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage5&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 49,
+      &quot;gain&quot;: 6
+    }
+  ],
+  &quot;best_machines&quot;: [
+    &quot;stage5&quot;
+  ],
+  &quot;gain&quot;: 6,
+  &quot;objective&quot;: 49,
+  &quot;status&quot;: &quot;OPTIMAL&quot;
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="improvement"><h2>Improvement recommendation</h2>
+<h3>Prompt</h3>
+<p>Run a separate trial for each machine: raise one machine&#x27;s rate by 6 kg/h. Recommend at most one investment and give the corresponding schedule. Mass series use [start slot, integer minute vector], in units of 0.1 kg. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;slot_minutes&quot;: 1,
+    &quot;mass_unit&quot;: &quot;kg&quot;,
+    &quot;mass_quantum_kg&quot;: 0.1,
+    &quot;lot&quot;: {
+      &quot;quantity_kg&quot;: 20
+    },
+    &quot;stages&quot;: {
+      &quot;stage1&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage2&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 48,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage5&quot;: {
+        &quot;rate_kg_per_hour&quot;: 30
+      }
+    },
+    &quot;edges&quot;: [
+      {
+        &quot;source&quot;: &quot;stage1&quot;,
+        &quot;target&quot;: &quot;stage2&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_a_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_b_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage3&quot;,
+        &quot;target&quot;: &quot;branch_a_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage3&quot;,
+        &quot;target&quot;: &quot;branch_b_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      }
+    ],
+    &quot;iti&quot;: {
+      &quot;from_stage&quot;: &quot;stage1&quot;,
+      &quot;to_stage&quot;: &quot;stage2&quot;,
+      &quot;min_start_lag_minutes&quot;: 10,
+      &quot;mode&quot;: &quot;not_before&quot;
+    },
+    &quot;split&quot;: {
+      &quot;mode&quot;: &quot;fixed&quot;,
+      &quot;branch_a_min_percent&quot;: 30,
+      &quot;branch_a_max_percent&quot;: 70,
+      &quot;branch_a_fixed_percent&quot;: 50
+    },
+    &quot;merge&quot;: {
+      &quot;startup_threshold_kg&quot;: 0,
+      &quot;input_buffer_capacity_kg&quot;: {
+        &quot;branch_a&quot;: 20,
+        &quot;branch_b&quot;: 20
+      },
+      &quot;minimum_branch_startup_kg&quot;: {
+        &quot;branch_a&quot;: 1,
+        &quot;branch_b&quot;: 1
+      },
+      &quot;blend_ratio&quot;: null
+    },
+    &quot;assumptions&quot;: {
+      &quot;lossless&quot;: true,
+      &quot;fifo&quot;: true,
+      &quot;material_divisible_at_mass_quantum&quot;: true,
+      &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+      &quot;machines_can_pause_between_slots&quot;: false,
+      &quot;require_pipeline_overlap&quot;: true,
+      &quot;require_parallel_branches&quot;: true,
+      &quot;setup_times&quot;: false,
+      &quot;batch_processing&quot;: false
+    },
+    &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+    &quot;horizon_slots&quot;: null,
+    &quot;shift_calendar&quot;: [],
+    &quot;downtimes&quot;: {},
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;release_time_minutes&quot;: 0,
+    &quot;machine_available_from&quot;: {},
+    &quot;setup_times&quot;: {},
+    &quot;restart_times&quot;: {},
+    &quot;allow_anticipatory_setup&quot;: true,
+    &quot;dispatch_during_downtime&quot;: true,
+    &quot;shared_resources&quot;: {},
+    &quot;due_date_minutes&quot;: null,
+    &quot;deadline_minutes&quot;: null,
+    &quot;secondary_objective&quot;: &quot;none&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The largest primary-objective reduction in the single-machine trials is 6, achieved by: stage5. Upgrade stage5.</p>
+<p>Raising machine 5 from 30 to 36 kg/h shortens the lot from 55 to 49 minutes. No other single-machine upgrade shortened the schedule.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;minimize_completion_time&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 55,
+  &quot;trials&quot;: [
+    {
+      &quot;machine&quot;: &quot;branch_a_stage3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_a_stage4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_b_stage3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;branch_b_stage4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage1&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage2&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 55,
+      &quot;gain&quot;: 0
+    },
+    {
+      &quot;machine&quot;: &quot;stage5&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 49,
+      &quot;gain&quot;: 6
+    }
+  ],
+  &quot;best_machines&quot;: [
+    &quot;stage5&quot;
+  ],
+  &quot;gain&quot;: 6,
+  &quot;objective&quot;: 49,
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;selected_machine&quot;: &quot;stage5&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective&quot;: 49,
+    &quot;completion_time_minutes&quot;: 49,
+    &quot;first_processing_slot&quot;: {
+      &quot;stage1&quot;: 0,
+      &quot;stage2&quot;: 10,
+      &quot;branch_a_stage3&quot;: 11,
+      &quot;branch_a_stage4&quot;: 12,
+      &quot;branch_b_stage3&quot;: 11,
+      &quot;branch_b_stage4&quot;: 12,
+      &quot;stage5&quot;: 15
+    },
+    &quot;processing_kg_per_slot&quot;: {
+      &quot;stage1&quot;: [
+        0,
+        [
+          7,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          6,
+          6,
+          7,
+          7,
+          6,
+          7,
+          6,
+          6,
+          6,
+          5,
+          6,
+          6,
+          7,
+          6,
+          6,
+          6,
+          6,
+          5,
+          5,
+          6,
+          5,
+          5,
+          5,
+          6,
+          6,
+          2
+        ]
+      ],
+      &quot;stage2&quot;: [
+        10,
+        [
+          7,
+          7,
+          7,
+          7,
+          7,
+          6,
+          6,
+          6,
+          6,
+          5,
+          7,
+          6,
+          6,
+          5,
+          6,
+          6,
+          6,
+          5,
+          6,
+          7,
+          6,
+          5,
+          6,
+          7,
+          7,
+          4,
+          5,
+          7,
+          4,
+          7,
+          5,
+          6,
+          6,
+          1
+        ]
+      ],
+      &quot;branch_a_stage3&quot;: [
+        11,
+        [
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          4,
+          2,
+          3,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          1,
+          3,
+          3,
+          2,
+          4,
+          3,
+          3,
+          2,
+          1
+        ]
+      ],
+      &quot;branch_a_stage4&quot;: [
+        12,
+        [
+          1,
+          5,
+          4,
+          3,
+          2,
+          5,
+          4,
+          2,
+          3,
+          3,
+          3,
+          4,
+          3,
+          3,
+          2,
+          4,
+          2,
+          3,
+          3,
+          3,
+          4,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          4,
+          2,
+          1
+        ]
+      ],
+      &quot;branch_b_stage3&quot;: [
+        11,
+        [
+          3,
+          5,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          4,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        12,
+        [
+          3,
+          5,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          1,
+          1
+        ]
+      ],
+      &quot;stage5&quot;: [
+        15,
+        [
+          6,
+          5,
+          6,
+          6,
+          3,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      ]
+    },
+    &quot;departures_kg_per_slot&quot;: {
+      &quot;stage1-&gt;stage2&quot;: [
+        1,
+        [
+          7,
+          6,
+          6,
+          6,
+          6,
+          5,
+          6,
+          7,
+          6,
+          6,
+          7,
+          7,
+          7,
+          6,
+          7,
+          6,
+          6,
+          5,
+          6,
+          6,
+          7,
+          6,
+          6,
+          6,
+          5,
+          6,
+          5,
+          5,
+          6,
+          5,
+          5,
+          6,
+          6,
+          2
+        ]
+      ],
+      &quot;stage2-&gt;branch_a_stage3&quot;: [
+        11,
+        [
+          4,
+          2,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          2,
+          3,
+          4,
+          3,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          1
+        ]
+      ],
+      &quot;stage2-&gt;branch_b_stage3&quot;: [
+        11,
+        [
+          3,
+          5,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          4,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          1
+        ]
+      ],
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+        12,
+        [
+          2,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          2,
+          3,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+        12,
+        [
+          3,
+          5,
+          2,
+          4,
+          3,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          4,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          2,
+          2,
+          3,
+          3,
+          4,
+          3,
+          2
+        ]
+      ],
+      &quot;branch_a_stage4-&gt;stage5&quot;: [
+        13,
+        [
+          1,
+          5,
+          4,
+          2,
+          3,
+          4,
+          5,
+          2,
+          3,
+          3,
+          3,
+          4,
+          2,
+          3,
+          3,
+          4,
+          2,
+          3,
+          3,
+          3,
+          4,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          4,
+          2,
+          1,
+          4,
+          2,
+          1
+        ]
+      ],
+      &quot;branch_b_stage4-&gt;stage5&quot;: [
+        13,
+        [
+          1,
+          3,
+          6,
+          3,
+          0,
+          5,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          4,
+          3,
+          4,
+          3,
+          3,
+          1,
+          4,
+          3,
+          3,
+          3,
+          4,
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+      &quot;branch_a_stage4&quot;: [
+        15,
+        [
+          5,
+          3,
+          5,
+          6,
+          3,
+          4,
+          2,
+          4,
+          3,
+          3,
+          2,
+          4,
+          2,
+          5,
+          2,
+          3,
+          3,
+          3,
+          4,
+          3,
+          2,
+          2,
+          3,
+          3,
+          2,
+          3,
+          2,
+          4,
+          2,
+          1,
+          4,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        15,
+        [
+          1,
+          2,
+          1,
+          0,
+          0,
+          2,
+          4,
+          2,
+          3,
+          3,
+          4,
+          2,
+          4,
+          1,
+          4,
+          3,
+          3,
+          3,
+          2,
+          3,
+          4,
+          4,
+          3,
+          3,
+          4,
+          3,
+          4,
+          2,
+          4,
+          5,
+          2,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;branch_a_total_kg&quot;: 10.0,
+    &quot;branch_b_total_kg&quot;: 10.0,
+    &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+  }
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="rescheduling"><h2>Dynamic rescheduling</h2>
+<h3>Prompt</h3>
+<p>At time 20 add a shop-wide break during [20,25). Freeze all earlier work and material flows, carry over WIP, inventory and transfers in transit where applicable, then reschedule. Mass series use [start slot, integer minute vector], in units of 0.1 kg. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs and original schedule</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;schema_version&quot;: &quot;yarn-flow&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;slot_minutes&quot;: 1,
+    &quot;mass_unit&quot;: &quot;kg&quot;,
+    &quot;mass_quantum_kg&quot;: 0.1,
+    &quot;lot&quot;: {
+      &quot;quantity_kg&quot;: 20
+    },
+    &quot;stages&quot;: {
+      &quot;stage1&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage2&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_a_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 42,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage3&quot;: {
+        &quot;rate_kg_per_hour&quot;: 54,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;branch_b_stage4&quot;: {
+        &quot;rate_kg_per_hour&quot;: 48,
+        &quot;input_buffer_capacity_kg&quot;: 20,
+        &quot;output_buffer_capacity_kg&quot;: 20
+      },
+      &quot;stage5&quot;: {
+        &quot;rate_kg_per_hour&quot;: 30
+      }
+    },
+    &quot;edges&quot;: [
+      {
+        &quot;source&quot;: &quot;stage1&quot;,
+        &quot;target&quot;: &quot;stage2&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_a_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;stage2&quot;,
+        &quot;target&quot;: &quot;branch_b_stage3&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage3&quot;,
+        &quot;target&quot;: &quot;branch_a_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage3&quot;,
+        &quot;target&quot;: &quot;branch_b_stage4&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_a_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      },
+      {
+        &quot;source&quot;: &quot;branch_b_stage4&quot;,
+        &quot;target&quot;: &quot;stage5&quot;,
+        &quot;transfer_delay_minutes&quot;: 0,
+        &quot;transport_rate_kg_per_hour&quot;: null,
+        &quot;transit_capacity_kg&quot;: 20
+      }
+    ],
+    &quot;iti&quot;: {
+      &quot;from_stage&quot;: &quot;stage1&quot;,
+      &quot;to_stage&quot;: &quot;stage2&quot;,
+      &quot;min_start_lag_minutes&quot;: 10,
+      &quot;mode&quot;: &quot;not_before&quot;
+    },
+    &quot;split&quot;: {
+      &quot;mode&quot;: &quot;fixed&quot;,
+      &quot;branch_a_min_percent&quot;: 30,
+      &quot;branch_a_max_percent&quot;: 70,
+      &quot;branch_a_fixed_percent&quot;: 50
+    },
+    &quot;merge&quot;: {
+      &quot;startup_threshold_kg&quot;: 0,
+      &quot;input_buffer_capacity_kg&quot;: {
+        &quot;branch_a&quot;: 20,
+        &quot;branch_b&quot;: 20
+      },
+      &quot;minimum_branch_startup_kg&quot;: {
+        &quot;branch_a&quot;: 1,
+        &quot;branch_b&quot;: 1
+      },
+      &quot;blend_ratio&quot;: null
+    },
+    &quot;assumptions&quot;: {
+      &quot;lossless&quot;: true,
+      &quot;fifo&quot;: true,
+      &quot;material_divisible_at_mass_quantum&quot;: true,
+      &quot;machine_rates_are_maximum_throughput_kg_per_hour&quot;: true,
+      &quot;machines_can_pause_between_slots&quot;: false,
+      &quot;require_pipeline_overlap&quot;: true,
+      &quot;require_parallel_branches&quot;: true,
+      &quot;setup_times&quot;: false,
+      &quot;batch_processing&quot;: false
+    },
+    &quot;objective&quot;: &quot;minimize_completion_time&quot;,
+    &quot;horizon_slots&quot;: null,
+    &quot;shift_calendar&quot;: [],
+    &quot;downtimes&quot;: {},
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;release_time_minutes&quot;: 0,
+    &quot;machine_available_from&quot;: {},
+    &quot;setup_times&quot;: {},
+    &quot;restart_times&quot;: {},
+    &quot;allow_anticipatory_setup&quot;: true,
+    &quot;dispatch_during_downtime&quot;: true,
+    &quot;shared_resources&quot;: {},
+    &quot;due_date_minutes&quot;: null,
+    &quot;deadline_minutes&quot;: null,
+    &quot;secondary_objective&quot;: &quot;none&quot;
+  },
+  &quot;history&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective&quot;: 55,
+    &quot;completion_time_minutes&quot;: 55,
+    &quot;first_processing_slot&quot;: {
+      &quot;stage1&quot;: 0,
+      &quot;stage2&quot;: 10,
+      &quot;branch_a_stage3&quot;: 11,
+      &quot;branch_a_stage4&quot;: 13,
+      &quot;branch_b_stage3&quot;: 12,
+      &quot;branch_b_stage4&quot;: 13,
+      &quot;stage5&quot;: 15
+    },
+    &quot;processing_kg_per_slot&quot;: {
+      &quot;stage1&quot;: [
+        0,
+        [
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1,
+          1,
+          5,
+          1,
+          1,
+          1,
+          5,
+          9,
+          1,
+          9,
+          1,
+          1,
+          9,
+          1,
+          9,
+          1,
+          9,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          5,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          1,
+          7,
+          1,
+          5,
+          1,
+          7,
+          7,
+          7,
+          1,
+          1,
+          1,
+          7,
+          7,
+          1,
+          7,
+          7,
+          3,
+          1
+        ]
+      ],
+      &quot;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          3,
+          1,
+          1,
+          9,
+          1,
+          5,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1
+        ]
+      ],
+      &quot;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          7,
+          5,
+          1,
+          1,
+          7,
+          1,
+          7,
+          7,
+          1,
+          1,
+          7,
+          5,
+          1,
+          6,
+          1,
+          7,
+          3
+        ]
+      ],
+      &quot;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          9,
+          1,
+          5,
+          1,
+          9,
+          9,
+          9,
+          9,
+          7,
+          9,
+          9
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          6,
+          5,
+          1,
+          8,
+          8,
+          1,
+          5,
+          1,
+          8,
+          4,
+          1,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;stage5&quot;: [
+        15,
+        [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;departures_kg_per_slot&quot;: {
+      &quot;stage1-&gt;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          5,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          1,
+          7,
+          1,
+          5,
+          1,
+          7,
+          7,
+          7,
+          1,
+          1,
+          1,
+          7,
+          7,
+          1,
+          7,
+          7,
+          3,
+          1
+        ]
+      ],
+      &quot;stage2-&gt;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          3,
+          1,
+          1,
+          9,
+          1,
+          5,
+          9,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1
+        ]
+      ],
+      &quot;stage2-&gt;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          9,
+          1,
+          5,
+          1,
+          9,
+          9,
+          9,
+          9,
+          7,
+          9,
+          9
+        ]
+      ],
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          3,
+          1,
+          1,
+          7,
+          1,
+          7,
+          7,
+          1,
+          1,
+          7,
+          5,
+          1,
+          6,
+          1,
+          7,
+          3
+        ]
+      ],
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          6,
+          5,
+          1,
+          8,
+          8,
+          1,
+          5,
+          1,
+          13,
+          0,
+          0,
+          8,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      ],
+      &quot;branch_a_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          1,
+          0,
+          2,
+          1,
+          1,
+          7,
+          5,
+          1,
+          1,
+          5,
+          3,
+          5,
+          5,
+          2,
+          4,
+          5,
+          3,
+          5,
+          3,
+          4,
+          5,
+          5
+        ]
+      ],
+      &quot;branch_b_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          1,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          8,
+          1,
+          8,
+          1,
+          5,
+          1,
+          4,
+          8,
+          0,
+          5,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          2,
+          1,
+          0,
+          2,
+          1,
+          0,
+          2,
+          0,
+          2,
+          1
+        ]
+      ]
+    },
+    &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+      &quot;branch_a_stage4&quot;: [
+        15,
+        [
+          5,
+          0,
+          5,
+          0,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          4,
+          1,
+          0,
+          2,
+          0,
+          0,
+          4,
+          5,
+          5,
+          2,
+          5,
+          3,
+          5,
+          5,
+          2,
+          4,
+          5,
+          3,
+          5,
+          3,
+          4,
+          5,
+          5
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        16,
+        [
+          5,
+          0,
+          5,
+          1,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          4,
+          5,
+          5,
+          1,
+          4,
+          5,
+          3,
+          5,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          2,
+          0,
+          0,
+          3,
+          1,
+          0,
+          2,
+          0,
+          2,
+          1
+        ]
+      ]
+    },
+    &quot;branch_a_total_kg&quot;: 10.0,
+    &quot;branch_b_total_kg&quot;: 10.0,
+    &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The primary optimum changes: 55 → 60 (+5). The executed trace on [0,20) was checked and is unchanged.</p>
+<p>Just before minute 20, raw material (11.6 kg), work in progress including transit (5.9 kg), and finished yarn (2.5 kg) account for all 20 kg. Production resumes from this state at minute 25.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;minimize_completion_time&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 55,
+  &quot;event&quot;: {
+    &quot;machine&quot;: null,
+    &quot;window&quot;: [
+      20,
+      25
+    ]
+  },
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;original_schedule_feasible&quot;: false,
+  &quot;objective&quot;: 60,
+  &quot;delta&quot;: 5,
+  &quot;effect&quot;: &quot;objective_changed&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective&quot;: 60,
+    &quot;completion_time_minutes&quot;: 60,
+    &quot;first_processing_slot&quot;: {
+      &quot;stage1&quot;: 0,
+      &quot;stage2&quot;: 10,
+      &quot;branch_a_stage3&quot;: 11,
+      &quot;branch_a_stage4&quot;: 13,
+      &quot;branch_b_stage3&quot;: 12,
+      &quot;branch_b_stage4&quot;: 13,
+      &quot;stage5&quot;: 15
+    },
+    &quot;processing_kg_per_slot&quot;: {
+      &quot;stage1&quot;: [
+        0,
+        [
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          9,
+          1,
+          1,
+          5,
+          9,
+          7,
+          9,
+          9,
+          1,
+          3,
+          1,
+          9,
+          1,
+          1,
+          1,
+          2,
+          6,
+          1,
+          9,
+          9,
+          1,
+          9,
+          1,
+          1,
+          1
+        ]
+      ],
+      &quot;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          1,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1,
+          7,
+          7,
+          7,
+          7,
+          3,
+          1
+        ]
+      ],
+      &quot;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          9,
+          1,
+          1,
+          1,
+          9,
+          9,
+          9,
+          9,
+          1,
+          9,
+          9,
+          1,
+          1,
+          6
+        ]
+      ],
+      &quot;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          5,
+          7,
+          1,
+          5,
+          2,
+          5,
+          7,
+          7,
+          7,
+          7,
+          5,
+          1,
+          1,
+          7,
+          7,
+          1,
+          1,
+          1,
+          7
+        ]
+      ],
+      &quot;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9,
+          1,
+          1,
+          9,
+          1,
+          1,
+          9,
+          9,
+          9,
+          9,
+          1,
+          4
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          8,
+          8,
+          1,
+          1,
+          8,
+          1,
+          3,
+          2,
+          8,
+          2,
+          8,
+          2,
+          8,
+          2
+        ]
+      ],
+      &quot;stage5&quot;: [
+        15,
+        [
+          5,
+          5,
+          5,
+          5,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;departures_kg_per_slot&quot;: {
+      &quot;stage1-&gt;stage2&quot;: [
+        10,
+        [
+          7,
+          6,
+          7,
+          3,
+          1,
+          7,
+          1,
+          7,
+          7,
+          7,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          0,
+          0,
+          19,
+          0,
+          6,
+          0,
+          0,
+          7,
+          7,
+          21,
+          0,
+          0,
+          7,
+          7,
+          1,
+          1,
+          2,
+          0,
+          4,
+          1,
+          1,
+          7,
+          21,
+          0,
+          0,
+          4
+        ]
+      ],
+      &quot;stage2-&gt;branch_a_stage3&quot;: [
+        11,
+        [
+          1,
+          2,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          2,
+          1,
+          7,
+          4,
+          0,
+          9,
+          9,
+          9,
+          1,
+          9,
+          9,
+          1,
+          7
+        ]
+      ],
+      &quot;stage2-&gt;branch_b_stage3&quot;: [
+        12,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          5,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          1,
+          16,
+          2,
+          9,
+          10,
+          0,
+          4
+        ]
+      ],
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: [
+        13,
+        [
+          3,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          5,
+          13,
+          0,
+          0,
+          3,
+          4,
+          14,
+          9,
+          9,
+          1,
+          0,
+          18,
+          0,
+          2,
+          6
+        ]
+      ],
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: [
+        13,
+        [
+          2,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          0,
+          2,
+          1,
+          9,
+          1,
+          1,
+          7,
+          0,
+          4,
+          9,
+          0,
+          0,
+          27,
+          1,
+          0,
+          4
+        ]
+      ],
+      &quot;branch_a_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          5,
+          7,
+          0,
+          4,
+          4,
+          5,
+          7,
+          2,
+          5,
+          1,
+          5,
+          5,
+          10,
+          7,
+          7,
+          0,
+          0,
+          2,
+          0,
+          8
+        ]
+      ],
+      &quot;branch_b_stage4-&gt;stage5&quot;: [
+        15,
+        [
+          10,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          3,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          2,
+          1,
+          1,
+          1,
+          0,
+          2,
+          0,
+          2,
+          8,
+          8,
+          1,
+          0,
+          9,
+          1,
+          3,
+          2,
+          5,
+          5,
+          5,
+          5,
+          8,
+          2
+        ]
+      ]
+    },
+    &quot;stage5_consumption_by_branch_kg_per_slot&quot;: {
+      &quot;branch_a_stage4&quot;: [
+        15,
+        [
+          5,
+          0,
+          5,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          5,
+          5,
+          2,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          1,
+          5,
+          5,
+          5,
+          5,
+          0,
+          5,
+          5,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          2,
+          3
+        ]
+      ],
+      &quot;branch_b_stage4&quot;: [
+        16,
+        [
+          5,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          4,
+          0,
+          0,
+          3,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          4,
+          5,
+          5,
+          2,
+          5,
+          5,
+          5,
+          3,
+          2,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    &quot;branch_a_total_kg&quot;: 10.0,
+    &quot;branch_b_total_kg&quot;: 10.0,
+    &quot;encoding&quot;: &quot;start_slot+quanta_0.1kg&quot;
+  },
+  &quot;freeze_until&quot;: 20,
+  &quot;state_before_arrivals&quot;: {
+    &quot;mass_quantum_kg&quot;: 0.1,
+    &quot;raw&quot;: 116,
+    &quot;finished&quot;: 25,
+    &quot;input_by_edge&quot;: {
+      &quot;stage1-&gt;stage2&quot;: 0,
+      &quot;stage2-&gt;branch_a_stage3&quot;: 0,
+      &quot;stage2-&gt;branch_b_stage3&quot;: 0,
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: 0,
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: 0,
+      &quot;branch_a_stage4-&gt;stage5&quot;: 0,
+      &quot;branch_b_stage4-&gt;stage5&quot;: 0
+    },
+    &quot;output_by_stage&quot;: {
+      &quot;stage1&quot;: 31,
+      &quot;stage2&quot;: 18,
+      &quot;branch_a_stage3&quot;: 1,
+      &quot;branch_a_stage4&quot;: 1,
+      &quot;branch_b_stage3&quot;: 4,
+      &quot;branch_b_stage4&quot;: 4
+    },
+    &quot;in_transit&quot;: {
+      &quot;stage1-&gt;stage2&quot;: 0,
+      &quot;stage2-&gt;branch_a_stage3&quot;: 0,
+      &quot;stage2-&gt;branch_b_stage3&quot;: 0,
+      &quot;branch_a_stage3-&gt;branch_a_stage4&quot;: 0,
+      &quot;branch_b_stage3-&gt;branch_b_stage4&quot;: 0,
+      &quot;branch_a_stage4-&gt;stage5&quot;: 0,
+      &quot;branch_b_stage4-&gt;stage5&quot;: 0
+    },
+    &quot;pending_arrivals&quot;: {},
+    &quot;processed&quot;: {
+      &quot;stage1&quot;: 84,
+      &quot;stage2&quot;: 53,
+      &quot;branch_a_stage3&quot;: 16,
+      &quot;branch_a_stage4&quot;: 15,
+      &quot;branch_b_stage3&quot;: 19,
+      &quot;branch_b_stage4&quot;: 15,
+      &quot;stage5&quot;: 25
+    },
+    &quot;preparation_slots&quot;: {}
+  }
+}</code></pre>
+</details>
+</article>
+</main></body></html>

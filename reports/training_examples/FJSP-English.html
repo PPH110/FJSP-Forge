@@ -1,0 +1,3095 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Flexible job shop · Training examples</title><style>
+* {box-sizing:border-box}
+html {font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#172d44;background:#eff5f8}
+body {max-width:1020px;margin:0 auto;padding:1.5rem}
+h1 {font-size:1.6rem;margin:0 0 1.2rem;line-height:1.45;letter-spacing:-.01em}
+article {background:white;padding:1.55rem 2rem 1.75rem;margin-bottom:1.5rem;border:1px solid #d8e4e9;border-radius:8px;overflow-wrap:anywhere;scroll-margin:1rem}
+h2 {color:#116863;font-size:1.28rem;margin:0 0 1.15rem;padding-bottom:.65rem;border-bottom:1px solid #c9d7de;line-height:1.45}
+h3 {font-size:1.06rem;color:#24528c;margin:1.05rem 0 .4rem}h3:last-of-type{color:#10664f}
+h4,h5 {font-size:1.03rem;margin:1.15rem 0 .4rem}p {margin:.45rem 0}
+pre {font:14px/1.52 Consolas,"Liberation Mono",monospace;color:#e4f0f9;background:#142c43;padding:1rem 1.2rem;border-radius:6px;overflow:auto;max-height:18rem;tab-size:4;margin:.75rem 0;white-space:pre}
+code {font-family:Consolas,"Liberation Mono",monospace}p code {font-size:.92em;color:#234a68;background:#edf4f8;padding:.1em .25em}
+math[display=block] {font-size:1.13rem;background:#f5f9fa;overflow:auto;max-width:100%;padding:.9rem;margin:.7rem 0}
+table {width:100%;border-collapse:collapse;margin:.85rem 0;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td {border:1px solid #d3e1e5;padding:.36rem .75rem;text-align:left}th{background:#eaf3f6}tbody tr:nth-child(even){background:#f7fafb}
+details {margin:.65rem 0}summary{cursor:pointer;color:#365b75;font-weight:500;padding:.36rem .7rem;border-radius:5px;background:#f0f6f8}summary:hover{background:#e5eff3}summary:focus-visible{outline:2px solid #116863}
+details[open]>summary{margin-bottom:.5rem} .trials td:not(:first-child), .trials th:not(:first-child){text-align:right}
+.trials .best {color:#075e4c;background:#e7f5ef;font-weight:600}
+@media(max-width:680px){html{font-size:15px}body{padding:.75rem}article{padding:1rem}table{display:block;overflow:auto}th,td{padding:.3rem .5rem}pre{font-size:13px;padding:.75rem}}
+@media print{body,article{padding:0;border:none}article{break-before:page}article:first-of-type{break-before:auto}h1,h2,h3,h4,summary{break-after:avoid}pre{white-space:pre-wrap;max-height:none;background:#fff;color:#193249}}
+</style></head><body><main><h1>Flexible job shop · Training examples</h1>
+<article lang="en" id="modeling"><h2>Source problem and solution</h2>
+<h3>Prompt</h3>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+<p>Provide the mathematical model, standalone Python OR-Tools CP-SAT solver code, one verified optimal schedule as JSON, and a brief explanation, in that order. Do not draw a chart.</p>
+<h3>Reference answer</h3>
+<h4>Mathematical model</h4>
+<h5>Sets, parameters and decision variables</h5>
+<p>Time is in minutes. Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>J</mi></mrow></math> be the jobs and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math> the machines. Job <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math> has release time <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>j</mi></msub></mrow></math> and last operation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>l</mi><mo>(</mo><mi>j</mi><mo>)</mo></mrow></math>.</p>
+<p>Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi></mrow></math> be the operations. Operation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>o</mi></mrow></math> has eligible machines <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mi>o</mi></msub><mo>⊆</mo><mi>M</mi></mrow></math>, with setup time <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub></mrow></math> and processing time <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub></mrow></math> on machine <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math>.</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>}</mo></mrow></math> selects machine <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>∈</mo><msub><mi>A</mi><mi>o</mi></msub></mrow></math> for operation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>o</mi></mrow></math>. Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>o</mi></msub></mrow></math> be its set of actual unit work slots indexed by nonnegative integers. <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>o</mi></msub><mo>,</mo><msub><mi>e</mi><mi>o</mi></msub></mrow></math> bound the first and last work slots, with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>I</mi><mi>o</mi></msub><mo>=</mo><mo>[</mo><msub><mi>s</mi><mi>o</mi></msub><mo>,</mo><msub><mi>e</mi><mi>o</mi></msub><mo>)</mo></mrow></math>. Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>m</mi></msub></mrow></math> be the union of machine outages and shop-wide break slots, empty if none.</p>
+<h5>Constraints</h5>
+<p>Select one machine. The first <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub></mrow></math> actual work slots perform setup; the rest perform processing. Pauses consume no net work and do not repeat setup:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><msub><mi>A</mi><mi>o</mi></msub></mrow></munder><msub><mi>x</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><mo>|</mo><msub><mi>W</mi><mi>o</mi></msub><mo>|</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><msub><mi>A</mi><mi>o</mi></msub></mrow></munder><mo>(</mo><msub><mi>q</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>)</mo><msub><mi>x</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi>s</mi><mi>o</mi></msub><mo>=</mo><mo movablelimits="true">min</mo><msub><mi>W</mi><mi>o</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>e</mi><mi>o</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mo movablelimits="true">max</mo><msub><mi>W</mi><mi>o</mi></msub><mo>.</mo></mrow></math>
+<p>Pause only during closures and resume immediately, subtracting overlapping closures once:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mrow><mi>o</mi><mi>m</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><msub><mi>W</mi><mi>o</mi></msub><mo>=</mo><mo>(</mo><msub><mi>I</mi><mi>o</mi></msub><mo>∩</mo><mtext>ℤ</mtext><mo>)</mo><mo>∖</mo><msub><mi>D</mi><mi>m</mi></msub><mo>.</mo></mrow></math>
+<p>The first operation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>(</mo><mi>j</mi><mo>)</mo></mrow></math> respects the release time. For consecutive operations <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math> on each route:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mrow><mi>a</mi><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msub><mo>≥</mo><msub><mi>r</mi><mi>j</mi></msub><mo>,</mo><mspace width="2em"/><msub><mi>s</mi><mi>v</mi></msub><mo>≥</mo><msub><mi>e</mi><mi>u</mi></msub><mo>.</mo></mrow></math>
+<p>Two distinct operations assigned to the same machine cannot overlap:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo>≠</mo><mi>v</mi><mo>,</mo><mspace width="1em"/><msub><mi>x</mi><mrow><mi>u</mi><mi>m</mi></mrow></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>v</mi><mi>m</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><msub><mi>I</mi><mi>u</mi></msub><mo>∩</mo><msub><mi>I</mi><mi>v</mi></msub><mo>=</mo><mo>∅</mo><mo>.</mo></mrow></math>
+<p>Fixtures remain reserved during pauses.</p>
+<p>For each fixture <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi></mrow></math>, let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>O</mi><mi>f</mi></msub></mrow></math> contain the operations requiring it and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>f</mi></msub></mrow></math> be its capacity. At each integer time <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math>, including setup and processing:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>∑</mo><mrow><mi>o</mi><mo>∈</mo><msub><mi>O</mi><mi>f</mi></msub></mrow></munder><mtext>𝟏</mtext><mo>{</mo><msub><mi>s</mi><mi>o</mi></msub><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>e</mi><mi>o</mi></msub><mo>}</mo><mo>≤</mo><msub><mi>Q</mi><mi>f</mi></msub><mo>.</mo></mrow></math>
+<h5>Objective</h5>
+<p>Minimize the last job completion time:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo movablelimits="true">min</mo><msub><mi>C</mi><mrow><mo movablelimits="true">max</mo></mrow></msub><mo>,</mo><mspace width="2em"/><msub><mi>C</mi><mrow><mo movablelimits="true">max</mo></mrow></msub><mo>=</mo><msub><mo movablelimits="true">max</mo><mrow><mi>j</mi><mo>∈</mo><mi>J</mi></mrow></msub><msub><mi>e</mi><mrow><mi>l</mi><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msub><mo>.</mo></mrow></math>
+<h4>Solver code</h4>
+<pre><code class="python"># Adapted and modified from the Google OR-Tools flexible job shop example.
+# Copyright 2010-2025 Google LLC, licensed under the Apache License 2.0.
+import collections
+
+from ortools.sat.python import cp_model
+
+
+def solve_fjsp():
+    # Instance data
+    machines = [&quot;M1&quot;, &quot;M2&quot;, &quot;M3&quot;, &quot;M4&quot;]
+    jobs = [
+        {
+            &quot;name&quot;: &quot;J1&quot;,
+            &quot;release&quot;: 3,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J1-O1&quot;, &quot;alternatives&quot;: [(2, 7, 1), (3, 8, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J1-O2&quot;, &quot;alternatives&quot;: [(3, 3, 0), (1, 7, 3)], &quot;fixture&quot;: &quot;F2&quot;},
+                {&quot;name&quot;: &quot;J1-O3&quot;, &quot;alternatives&quot;: [(1, 7, 1)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J2&quot;,
+            &quot;release&quot;: 2,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J2-O1&quot;, &quot;alternatives&quot;: [(0, 8, 0), (0, 1, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J2-O2&quot;, &quot;alternatives&quot;: [(2, 8, 0), (0, 9, 2)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J2-O3&quot;, &quot;alternatives&quot;: [(2, 4, 1), (3, 2, 0)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J3&quot;,
+            &quot;release&quot;: 0,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J3-O1&quot;, &quot;alternatives&quot;: [(3, 5, 1), (2, 8, 3)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J3-O2&quot;, &quot;alternatives&quot;: [(1, 5, 2)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J3-O3&quot;, &quot;alternatives&quot;: [(1, 5, 0), (2, 7, 3)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J4&quot;,
+            &quot;release&quot;: 2,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J4-O1&quot;, &quot;alternatives&quot;: [(2, 2, 1), (0, 2, 3), (0, 3, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J4-O2&quot;, &quot;alternatives&quot;: [(0, 8, 1)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J4-O3&quot;, &quot;alternatives&quot;: [(0, 1, 0), (0, 7, 1), (3, 5, 3)], &quot;fixture&quot;: None},
+            ],
+        },
+    ]
+    fixtures = [&quot;F1&quot;, &quot;F2&quot;]
+    fixture_capacities = {&quot;F1&quot;: 3, &quot;F2&quot;: 1}
+    downtimes = {1: [(5, 9), (20, 22)]}
+    shift_calendar = [[8, 10]]
+    objective = &quot;makespan&quot;
+    time_unit = &quot;minute&quot;
+
+    def merge_intervals(windows):
+        merged = []
+        for start, end in sorted((int(a), int(b)) for a, b in windows):
+            if start &lt; 0 or end &lt;= start:
+                raise ValueError(f&quot;Invalid unavailable interval [{start}, {end})&quot;)
+            if merged and start &lt;= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        return merged
+
+    model = cp_model.CpModel()
+
+    # Serial processing after all outages bounds the horizon; deadlines may still conflict.
+    all_unavailable = list(shift_calendar)
+    all_unavailable.extend(window for windows in downtimes.values() for window in windows)
+    last_unavailable_end = max((end for _, end in all_unavailable), default=0)
+    total_max_duration = sum(
+        max(setup + processing for setup, processing, _ in task[&quot;alternatives&quot;])
+        for job in jobs
+        for task in job[&quot;tasks&quot;]
+    )
+    horizon = max(max(job[&quot;release&quot;] for job in jobs), last_unavailable_end) + total_max_duration
+
+    intervals_per_machine = collections.defaultdict(list)
+    fixture_intervals = {fixture: [] for fixture in fixtures}
+    starts = {}
+    presences = {}
+    job_ends = []
+
+    pause_policy = &quot;calendar_only&quot;
+    ends, ticks = {}, {}
+    closed = {}
+    for machine_id in range(len(machines)):
+        closed[machine_id] = merge_intervals(
+            list(downtimes.get(machine_id, [])) + list(shift_calendar)
+        )
+        if pause_policy != &quot;calendar_only&quot;:
+            for a, b in closed[machine_id]:
+                intervals_per_machine[machine_id].append(model.new_fixed_size_interval_var(a, b-a, &quot;closed&quot;))
+
+    def work_clock(boundary, is_end, windows, presence):
+        # Subtract completed closures. The first and last actual ticks must be open.
+        lost = []
+        for a, b in windows:
+            later = model.new_bool_var(&quot;after_gap&quot;)
+            model.add(boundary &gt;= b + int(is_end)).only_enforce_if([presence, later])
+            model.add(boundary &lt;= a - int(not is_end)).only_enforce_if([presence, later.Not()])
+            lost.append((b-a) * later)
+        return boundary - sum(lost)
+
+    for job_id, job in enumerate(jobs):
+        previous_end = None
+        for task_id, task in enumerate(job[&quot;tasks&quot;]):
+            key = (job_id, task_id)
+            start = starts[key] = model.new_int_var(0, horizon, &quot;start&quot;)
+            end = ends[key] = model.new_int_var(0, horizon, &quot;end&quot;)
+            span = model.new_int_var(1, horizon, &quot;elapsed&quot;)
+            interval = model.new_interval_var(start, span, end, &quot;reservation&quot;)
+            if previous_end is None:
+                if job[&quot;release&quot;] &gt; 0:
+                    model.add(start &gt;= job[&quot;release&quot;])
+            else:
+                model.add(start &gt;= previous_end)
+            previous_end = end
+            options = []
+            for alt_id, (setup, processing, machine_id) in enumerate(task[&quot;alternatives&quot;]):
+                presence = model.new_bool_var(&quot;chosen&quot;)
+                presences[(job_id, task_id, alt_id)] = presence
+                options.append(presence)
+                uses = intervals_per_machine[machine_id]
+                alt_duration = setup + processing
+                if pause_policy == &quot;flexible&quot;:
+                    # Each selected tick uses the same machine; idle gaps may serve other jobs.
+                    work = [model.new_int_var(0, horizon-1, &quot;tick&quot;) for _ in range(alt_duration)]
+                    ticks[(job_id, task_id, alt_id)] = work
+                    model.add(start == work[0]).only_enforce_if(presence)
+                    model.add(end == work[-1]+1).only_enforce_if(presence)
+                    for i, t in enumerate(work):
+                        if i:
+                            model.add(t &gt;= work[i-1]+1).only_enforce_if(presence)
+                        uses.append(model.new_optional_fixed_size_interval_var(t, 1, presence, &quot;work&quot;))
+                else:
+                    windows = closed[machine_id] if pause_policy == &quot;calendar_only&quot; else []
+                    begin = work_clock(start, False, windows, presence)
+                    finish = work_clock(end, True, windows, presence)
+                    model.add(finish - begin == alt_duration).only_enforce_if(presence)
+                    uses.append(model.new_optional_interval_var(start, span, end, presence, &quot;machine&quot;))
+            model.add_exactly_one(options)
+            if task[&quot;fixture&quot;] is not None:
+                fixture_intervals[task[&quot;fixture&quot;]].append(interval)
+        # Hard deadlines must not be violated, unlike soft due dates.
+        if job.get(&quot;deadline&quot;) is not None:
+            model.add(previous_end &lt;= job[&quot;deadline&quot;])
+        job_ends.append(previous_end)
+
+    for machine_id in range(len(machines)):
+        intervals = intervals_per_machine[machine_id]
+        if len(intervals) &gt; 1:
+            model.add_no_overlap(intervals)
+
+    # Fixture intervals span the full setup-plus-processing operation.
+    # Capacity 1 is no-overlap; larger capacities use a cumulative constraint.
+    for fixture, intervals in fixture_intervals.items():
+        if len(intervals) &gt; 1:
+            capacity = fixture_capacities.get(fixture, 1)
+            if capacity &lt;= 1:
+                model.add_no_overlap(intervals)
+            else:
+                model.add_cumulative(
+                    intervals, [1] * len(intervals), capacity
+                )
+
+    if objective == &quot;makespan&quot;:
+        makespan = model.new_int_var(0, horizon, &quot;makespan&quot;)
+        model.add_max_equality(makespan, job_ends)
+        model.minimize(makespan)
+    elif objective == &quot;total_tardiness&quot;:
+        tardiness_vars = []
+        for job_id, job in enumerate(jobs):
+            if job[&quot;due&quot;] is None:
+                raise ValueError(&quot;total_tardiness requires a due date per job&quot;)
+            tardiness = model.new_int_var(
+                0, horizon, f&quot;tardiness_{job_id}&quot;
+            )
+            model.add(tardiness &gt;= job_ends[job_id] - job[&quot;due&quot;])
+            tardiness_vars.append(tardiness)
+        model.minimize(sum(tardiness_vars))
+    else:
+        raise ValueError(f&quot;Unsupported objective: {objective}&quot;)
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 1800.0
+    solver.parameters.num_search_workers = 8
+    solver.parameters.random_seed = 0
+    status = solver.solve(model)
+
+    # Never report a timeout or a malformed model as proof of infeasibility.
+    print(f&quot;Status: {solver.status_name(status)}&quot;)
+    print(f&quot;TimeUnit: {time_unit}&quot;)
+    print(f&quot;ObjectiveType: {objective}&quot;)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return
+
+    makespan_value = max(
+        solver.value(job_ends[job_id]) for job_id in range(len(jobs))
+    )
+    print(f&quot;ObjectiveValue: {int(round(solver.objective_value))}&quot;)
+    print(f&quot;Makespan: {makespan_value}&quot;)
+    for job_id, job in enumerate(jobs):
+        for task_id, task in enumerate(job[&quot;tasks&quot;]):
+            start_value = solver.value(starts[(job_id, task_id)])
+            end_value = solver.value(ends[(job_id, task_id)])
+            alt_id = next(i for i in range(len(task[&quot;alternatives&quot;]))
+                          if solver.boolean_value(presences[(job_id, task_id, i)]))
+            chosen_machine = task[&quot;alternatives&quot;][alt_id][2]
+            extra = &quot;&quot;
+            if pause_policy == &quot;flexible&quot;:
+                pieces = merge_intervals([(solver.value(t), solver.value(t)+1)
+                                          for t in ticks[(job_id, task_id, alt_id)]])
+                extra = f&quot;, segments={[list(pair) for pair in pieces]}&quot;
+            print(f&quot;Schedule: {task[&#x27;name&#x27;]}: machine={machines[chosen_machine]}, &quot;
+                  f&quot;start={start_value}, end={end_value}{extra}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    solve_fjsp()</code></pre>
+<h4>Schedule</h4>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;objective_value&quot;: 31,
+  &quot;makespan&quot;: 31,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;schedule&quot;: [
+    {
+      &quot;operation&quot;: &quot;J1-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 16
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O3&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 3
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 15
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 25,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O1&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 0,
+      &quot;end&quot;: 12
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O2&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O3&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 31
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O1&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 11
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O2&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 11,
+      &quot;end&quot;: 19
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 24,
+      &quot;end&quot;: 25
+    }
+  ]
+}</code></pre>
+<h4>Explanation</h4>
+<p>J3-O3 on M4 finishes at time 31, the end of this schedule. Minimum makespan: 31 minutes. Precedence, resource use and unavailable intervals were checked.</p>
+</article>
+<article lang="en" id="physical_ir"><h2>Input extraction</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Return only a JSON object describing the production inputs and objective. Do not solve or include seeds.</p>
+<h3>Reference answer</h3>
+<pre><code class="json">{
+  &quot;machines&quot;: [
+    &quot;M1&quot;,
+    &quot;M2&quot;,
+    &quot;M3&quot;,
+    &quot;M4&quot;
+  ],
+  &quot;jobs&quot;: [
+    {
+      &quot;name&quot;: &quot;J1&quot;,
+      &quot;release&quot;: 3,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J1-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 7,
+            &quot;M3&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 1
+          },
+          &quot;fixture&quot;: &quot;F2&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J2&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J2-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 1
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J2-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 9
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 2,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J2-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 4,
+            &quot;M1&quot;: 2
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M1&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J3&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J3-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 5,
+            &quot;M4&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 3,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J3-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M3&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M3&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J3-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 5,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J4&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J4-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J4-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J4-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M2&quot;: 7,
+            &quot;M4&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M2&quot;: 0,
+            &quot;M4&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    }
+  ],
+  &quot;fixtures&quot;: [
+    &quot;F1&quot;,
+    &quot;F2&quot;
+  ],
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;fixture_capacities&quot;: {
+    &quot;F1&quot;: 3,
+    &quot;F2&quot;: 1
+  },
+  &quot;downtimes&quot;: {
+    &quot;M2&quot;: [
+      [
+        5,
+        9
+      ],
+      [
+        20,
+        22
+      ]
+    ]
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      8,
+      10
+    ]
+  ],
+  &quot;objective&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;
+}</code></pre>
+</article>
+<article lang="en" id="schedule"><h2>Schedule generation</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Return only the optimal schedule JSON with each operation, machine, start, end, time unit, objective type, value and makespan.</p>
+<h3>Reference answer</h3>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;objective_value&quot;: 31,
+  &quot;makespan&quot;: 31,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;schedule&quot;: [
+    {
+      &quot;operation&quot;: &quot;J1-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 16
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O3&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 3
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 15
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 25,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O1&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 0,
+      &quot;end&quot;: 12
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O2&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O3&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 31
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O1&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 11
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O2&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 11,
+      &quot;end&quot;: 19
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 24,
+      &quot;end&quot;: 25
+    }
+  ]
+}</code></pre>
+</article>
+<article lang="en" id="data_repair"><h2>Input data repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Check the candidate production parameters against the problem. Explain any discrepancy; preserve correct input. After the explanation give a JSON Patch array instead of the full object (zero-based indices; [] for no change).</p>
+<pre><code class="json">{
+  &quot;machines&quot;: [
+    &quot;M1&quot;,
+    &quot;M2&quot;,
+    &quot;M3&quot;,
+    &quot;M4&quot;
+  ],
+  &quot;jobs&quot;: [
+    {
+      &quot;name&quot;: &quot;J1&quot;,
+      &quot;release&quot;: 3,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J1-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 7,
+            &quot;M3&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 1
+          },
+          &quot;fixture&quot;: &quot;F2&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J2&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J2-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 1
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J2-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 9
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 2,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J2-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 4,
+            &quot;M1&quot;: 2
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M1&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J3&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J3-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 5,
+            &quot;M4&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 3,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J3-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M3&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M3&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J3-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 5,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J4&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J4-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J4-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J4-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M2&quot;: 7,
+            &quot;M4&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M2&quot;: 0,
+            &quot;M4&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    }
+  ],
+  &quot;fixtures&quot;: [
+    &quot;F1&quot;,
+    &quot;F2&quot;
+  ],
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;fixture_capacities&quot;: {
+    &quot;F1&quot;: 1,
+    &quot;F2&quot;: 1
+  },
+  &quot;downtimes&quot;: {
+    &quot;M2&quot;: [
+      [
+        5,
+        9
+      ],
+      [
+        20,
+        22
+      ]
+    ]
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      8,
+      10
+    ]
+  ],
+  &quot;objective&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;
+}</code></pre>
+<h3>Reference answer</h3>
+<p>A multi-copy fixture was treated as a single copy, restricting concurrency. First affected field: /fixture_capacities/F1.</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/fixture_capacities/F1&quot;,
+    &quot;value&quot;: 3
+  }
+]</code></pre>
+</article>
+<article lang="en" id="code_repair"><h2>Solver code repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Review the candidate solver against the problem. If correct, state that no change is needed and preserve it. Otherwise explain the defect. For repairs give only the local edit, counting lines from the start of the code block.</p>
+<pre><code class="python"># Adapted and modified from the Google OR-Tools flexible job shop example.
+# Copyright 2010-2025 Google LLC, licensed under the Apache License 2.0.
+import collections
+
+from ortools.sat.python import cp_model
+
+
+def solve_fjsp():
+    # Instance data
+    machines = [&quot;M1&quot;, &quot;M2&quot;, &quot;M3&quot;, &quot;M4&quot;]
+    jobs = [
+        {
+            &quot;name&quot;: &quot;J1&quot;,
+            &quot;release&quot;: 3,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J1-O1&quot;, &quot;alternatives&quot;: [(2, 7, 1), (3, 8, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J1-O2&quot;, &quot;alternatives&quot;: [(3, 3, 0), (1, 7, 3)], &quot;fixture&quot;: &quot;F2&quot;},
+                {&quot;name&quot;: &quot;J1-O3&quot;, &quot;alternatives&quot;: [(1, 7, 1)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J2&quot;,
+            &quot;release&quot;: 2,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J2-O1&quot;, &quot;alternatives&quot;: [(0, 8, 0), (0, 1, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J2-O2&quot;, &quot;alternatives&quot;: [(2, 8, 0), (0, 9, 2)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J2-O3&quot;, &quot;alternatives&quot;: [(2, 4, 1), (3, 2, 0)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J3&quot;,
+            &quot;release&quot;: 0,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J3-O1&quot;, &quot;alternatives&quot;: [(3, 5, 1), (2, 8, 3)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J3-O2&quot;, &quot;alternatives&quot;: [(1, 5, 2)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J3-O3&quot;, &quot;alternatives&quot;: [(1, 5, 0), (2, 7, 3)], &quot;fixture&quot;: None},
+            ],
+        },
+        {
+            &quot;name&quot;: &quot;J4&quot;,
+            &quot;release&quot;: 2,
+            &quot;due&quot;: None,
+            &quot;tasks&quot;: [
+                {&quot;name&quot;: &quot;J4-O1&quot;, &quot;alternatives&quot;: [(2, 2, 1), (0, 2, 3), (0, 3, 2)], &quot;fixture&quot;: &quot;F1&quot;},
+                {&quot;name&quot;: &quot;J4-O2&quot;, &quot;alternatives&quot;: [(0, 8, 1)], &quot;fixture&quot;: None},
+                {&quot;name&quot;: &quot;J4-O3&quot;, &quot;alternatives&quot;: [(0, 1, 0), (0, 7, 1), (3, 5, 3)], &quot;fixture&quot;: None},
+            ],
+        },
+    ]
+    fixtures = [&quot;F1&quot;, &quot;F2&quot;]
+    fixture_capacities = {&quot;F1&quot;: 3, &quot;F2&quot;: 1}
+    downtimes = {1: [(5, 9), (20, 22)]}
+    shift_calendar = [[8, 10]]
+    objective = &quot;makespan&quot;
+    time_unit = &quot;minute&quot;
+
+    def merge_intervals(windows):
+        merged = []
+        for start, end in sorted((int(a), int(b)) for a, b in windows):
+            if start &lt; 0 or end &lt;= start:
+                raise ValueError(f&quot;Invalid unavailable interval [{start}, {end})&quot;)
+            if merged and start &lt;= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        return merged
+
+    model = cp_model.CpModel()
+
+    # Serial processing after all outages bounds the horizon; deadlines may still conflict.
+    all_unavailable = list(shift_calendar)
+    all_unavailable.extend(window for windows in downtimes.values() for window in windows)
+    last_unavailable_end = max((end for _, end in all_unavailable), default=0)
+    total_max_duration = sum(
+        max(setup + processing for setup, processing, _ in task[&quot;alternatives&quot;])
+        for job in jobs
+        for task in job[&quot;tasks&quot;]
+    )
+    horizon = max(max(job[&quot;release&quot;] for job in jobs), last_unavailable_end) + total_max_duration
+
+    intervals_per_machine = collections.defaultdict(list)
+    fixture_intervals = {fixture: [] for fixture in fixtures}
+    starts = {}
+    presences = {}
+    job_ends = []
+
+    pause_policy = &quot;calendar_only&quot;
+    ends, ticks = {}, {}
+    closed = {}
+    for machine_id in range(len(machines)):
+        closed[machine_id] = merge_intervals(
+            list(downtimes.get(machine_id, [])) + list(shift_calendar)
+        )
+        if pause_policy != &quot;calendar_only&quot;:
+            for a, b in closed[machine_id]:
+                intervals_per_machine[machine_id].append(model.new_fixed_size_interval_var(a, b-a, &quot;closed&quot;))
+
+    def work_clock(boundary, is_end, windows, presence):
+        # Subtract completed closures. The first and last actual ticks must be open.
+        lost = []
+        for a, b in windows:
+            later = model.new_bool_var(&quot;after_gap&quot;)
+            model.add(boundary &gt;= b + int(is_end)).only_enforce_if([presence, later])
+            model.add(boundary &lt;= a - int(not is_end)).only_enforce_if([presence, later.Not()])
+            lost.append((b-a) * later)
+        return boundary - sum(lost)
+
+    for job_id, job in enumerate(jobs):
+        previous_end = None
+        for task_id, task in enumerate(job[&quot;tasks&quot;]):
+            key = (job_id, task_id)
+            start = starts[key] = model.new_int_var(0, horizon, &quot;start&quot;)
+            end = ends[key] = model.new_int_var(0, horizon, &quot;end&quot;)
+            span = model.new_int_var(1, horizon, &quot;elapsed&quot;)
+            interval = model.new_interval_var(start, span, end, &quot;reservation&quot;)
+            if previous_end is None:
+                if jobs[job_id - 1][&quot;release&quot;] &gt; 0:
+                    model.add(start &gt;= jobs[job_id - 1][&quot;release&quot;])
+            else:
+                model.add(start &gt;= previous_end)
+            previous_end = end
+            options = []
+            for alt_id, (setup, processing, machine_id) in enumerate(task[&quot;alternatives&quot;]):
+                presence = model.new_bool_var(&quot;chosen&quot;)
+                presences[(job_id, task_id, alt_id)] = presence
+                options.append(presence)
+                uses = intervals_per_machine[machine_id]
+                alt_duration = processing + setup
+                if pause_policy == &quot;flexible&quot;:
+                    # Each selected tick uses the same machine; idle gaps may serve other jobs.
+                    work = [model.new_int_var(0, horizon-1, &quot;tick&quot;) for _ in range(alt_duration)]
+                    ticks[(job_id, task_id, alt_id)] = work
+                    model.add(start == work[0]).only_enforce_if(presence)
+                    model.add(end == work[-1]+1).only_enforce_if(presence)
+                    for i, t in enumerate(work):
+                        if i:
+                            model.add(t &gt;= work[i-1]+1).only_enforce_if(presence)
+                        uses.append(model.new_optional_fixed_size_interval_var(t, 1, presence, &quot;work&quot;))
+                else:
+                    windows = closed[machine_id] if pause_policy == &quot;calendar_only&quot; else []
+                    begin = work_clock(start, False, windows, presence)
+                    finish = work_clock(end, True, windows, presence)
+                    model.add(finish - begin == alt_duration).only_enforce_if(presence)
+                    uses.append(model.new_optional_interval_var(start, span, end, presence, &quot;machine&quot;))
+            model.add_exactly_one(options)
+            if task[&quot;fixture&quot;] is not None:
+                fixture_intervals[task[&quot;fixture&quot;]].append(interval)
+        # Hard deadlines must not be violated, unlike soft due dates.
+        if job.get(&quot;deadline&quot;) is not None:
+            model.add(previous_end &lt;= job[&quot;deadline&quot;])
+        job_ends.append(previous_end)
+
+    for machine_id in range(len(machines)):
+        intervals = intervals_per_machine[machine_id]
+        if len(intervals) &gt; 1:
+            model.add_no_overlap(intervals)
+
+    # Fixture intervals span the full setup-plus-processing operation.
+    # Capacity 1 is no-overlap; larger capacities use a cumulative constraint.
+    for fixture, intervals in fixture_intervals.items():
+        if len(intervals) &gt; 1:
+            capacity = fixture_capacities.get(fixture, 1)
+            if capacity &lt;= 1:
+                model.add_no_overlap(intervals)
+            else:
+                model.add_cumulative(
+                    intervals, [1] * len(intervals), capacity
+                )
+
+    if objective == &quot;makespan&quot;:
+        makespan = model.new_int_var(0, horizon, &quot;makespan&quot;)
+        model.add_max_equality(makespan, job_ends)
+        model.minimize(makespan)
+    elif objective == &quot;total_tardiness&quot;:
+        tardiness_vars = []
+        for job_id, job in enumerate(jobs):
+            if job[&quot;due&quot;] is None:
+                raise ValueError(&quot;total_tardiness requires a due date per job&quot;)
+            tardiness = model.new_int_var(
+                0, horizon, f&quot;tardiness_{job_id}&quot;
+            )
+            model.add(tardiness &gt;= job_ends[job_id] - job[&quot;due&quot;])
+            tardiness_vars.append(tardiness)
+        model.minimize(sum(tardiness_vars))
+    else:
+        raise ValueError(f&quot;Unsupported objective: {objective}&quot;)
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 1800.0
+    solver.parameters.num_search_workers = 8
+    solver.parameters.random_seed = 0
+    status = solver.solve(model)
+
+    # Never report a timeout or a malformed model as proof of infeasibility.
+    print(f&quot;Status: {solver.status_name(status)}&quot;)
+    print(f&quot;TimeUnit: {time_unit}&quot;)
+    print(f&quot;ObjectiveType: {objective}&quot;)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return
+
+    makespan_value = max(
+        solver.value(job_ends[job_id]) for job_id in range(len(jobs))
+    )
+    print(f&quot;ObjectiveValue: {int(round(solver.objective_value))}&quot;)
+    print(f&quot;Makespan: {makespan_value}&quot;)
+    for job_id, job in enumerate(jobs):
+        for task_id, task in enumerate(job[&quot;tasks&quot;]):
+            start_value = solver.value(starts[(job_id, task_id)])
+            end_value = solver.value(ends[(job_id, task_id)])
+            alt_id = next(i for i in range(len(task[&quot;alternatives&quot;]))
+                          if solver.boolean_value(presences[(job_id, task_id, i)]))
+            chosen_machine = task[&quot;alternatives&quot;][alt_id][2]
+            extra = &quot;&quot;
+            if pause_policy == &quot;flexible&quot;:
+                pieces = merge_intervals([(solver.value(t), solver.value(t)+1)
+                                          for t in ticks[(job_id, task_id, alt_id)]])
+                extra = f&quot;, segments={[list(pair) for pair in pieces]}&quot;
+            print(f&quot;Schedule: {task[&#x27;name&#x27;]}: machine={machines[chosen_machine]}, &quot;
+                  f&quot;start={start_value}, end={end_value}{extra}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    solve_fjsp()</code></pre>
+<h3>Reference answer</h3>
+<p>The release bound uses the preceding job&#x27;s index. Read the current job&#x27;s release for its first operation. For example, the candidate starts J1-O1 at 2, before its required bound 3.</p>
+<p>Replace line(s) 120–121:</p>
+<pre><code class="python">                if job[&quot;release&quot;] &gt; 0:
+                    model.add(start &gt;= job[&quot;release&quot;])</code></pre>
+</article>
+<article lang="en" id="schedule_repair"><h2>Schedule repair</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Check the candidate schedule and its reported objective against the problem. Explain any discrepancy; preserve correct input. After the explanation give a JSON Patch array instead of the full object (zero-based indices; [] for no change).</p>
+<pre><code class="json">{
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;objective_value&quot;: 31,
+  &quot;makespan&quot;: 31,
+  &quot;schedule&quot;: [
+    {
+      &quot;operation&quot;: &quot;J1-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 16
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J1-O3&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O1&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 3
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O2&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 3,
+      &quot;end&quot;: 15
+    },
+    {
+      &quot;operation&quot;: &quot;J2-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 25,
+      &quot;end&quot;: 30
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O1&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 0,
+      &quot;end&quot;: 12
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O2&quot;,
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;start&quot;: 16,
+      &quot;end&quot;: 22
+    },
+    {
+      &quot;operation&quot;: &quot;J3-O3&quot;,
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;start&quot;: 22,
+      &quot;end&quot;: 31
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O1&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 2,
+      &quot;end&quot;: 11
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O2&quot;,
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;start&quot;: 8,
+      &quot;end&quot;: 16
+    },
+    {
+      &quot;operation&quot;: &quot;J4-O3&quot;,
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;start&quot;: 24,
+      &quot;end&quot;: 25
+    }
+  ]
+}</code></pre>
+<h3>Reference answer</h3>
+<p>J4-O2 overlaps the blocked interval [8,10) on M2.</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/schedule/10/end&quot;,
+    &quot;value&quot;: 19
+  },
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/schedule/10/start&quot;,
+    &quot;value&quot;: 11
+  }
+]</code></pre>
+</article>
+<article lang="en" id="infeasibility"><h2>Feasibility diagnosis</h2>
+<h3>Prompt</h3>
+<details><summary>Original production requirements</summary>
+<p>An automotive parts plant lists 4 jobs on its production board. The table gives the operation times.</p>
+<p>Machines: M1, M2, M3, M4. Time is measured in integer minutes starting at 0.</p>
+<p>Each job must wait for release. Follow its route in order, finishing each operation before starting the next. Select one machine per operation, with setup before processing. Both durations are net working times.</p>
+<p>Combine shop-wide breaks and this machine&#x27;s outages, counting overlaps only once. Suspend setup or processing during closures, preserve completed work and resume on the same machine without repeating setup.</p>
+<p>Only these closures may interrupt work. Resume immediately when the machine becomes available. No other operation may intervene.</p>
+<p>Job J1: release time 3; route J1-O1 → J1-O2 → J1-O3.</p>
+<p>Job J2: release time 2; route J2-O1 → J2-O2 → J2-O3.</p>
+<p>Job J3: release time 0; route J3-O1 → J3-O2 → J3-O3.</p>
+<p>Job J4: release time 2; route J4-O1 → J4-O2 → J4-O3.</p>
+<p>An operation with a listed fixture holds one copy from the start of setup through the end of processing. Other operations need no fixture. A held fixture remains reserved during pauses.</p>
+<p>Fixture F1 has capacity 3.</p>
+<p>Fixture F2 has capacity 1.</p>
+<p>Unavailable intervals include the start but exclude the end. Neither setup nor processing is allowed during downtime or breaks.</p>
+<p>Machine M2 is unavailable during [5, 9), [20, 22).</p>
+<p>Shop-wide breaks: all machines are unavailable during [8, 10).</p>
+<table>
+<tr><th>Job</th><th>Operation</th><th>Eligible machines (setup time / processing time)</th><th>Required fixture</th></tr>
+<tr><td>J1</td><td>J1-O1</td><td>M2: 2 / 7; M3: 3 / 8</td><td>F1</td></tr>
+<tr><td>J1</td><td>J1-O2</td><td>M1: 3 / 3; M4: 1 / 7</td><td>F2</td></tr>
+<tr><td>J1</td><td>J1-O3</td><td>M2: 1 / 7</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O1</td><td>M1: 0 / 8; M3: 0 / 1</td><td>F1</td></tr>
+<tr><td>J2</td><td>J2-O2</td><td>M1: 2 / 8; M3: 0 / 9</td><td>none</td></tr>
+<tr><td>J2</td><td>J2-O3</td><td>M2: 2 / 4; M1: 3 / 2</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O1</td><td>M2: 3 / 5; M4: 2 / 8</td><td>F1</td></tr>
+<tr><td>J3</td><td>J3-O2</td><td>M3: 1 / 5</td><td>none</td></tr>
+<tr><td>J3</td><td>J3-O3</td><td>M1: 1 / 5; M4: 2 / 7</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O1</td><td>M2: 2 / 2; M4: 0 / 2; M3: 0 / 3</td><td>F1</td></tr>
+<tr><td>J4</td><td>J4-O2</td><td>M2: 0 / 8</td><td>none</td></tr>
+<tr><td>J4</td><td>J4-O3</td><td>M1: 0 / 1; M2: 0 / 7; M4: 3 / 5</td><td>none</td></tr>
+</table>
+<p>Objective: minimize the makespan, the latest completion time among all jobs.</p>
+</details>
+<p>Additional hard constraint: J1, J4 must all finish at or before time 16. All other requirements remain in force. Determine feasibility with evidence. If infeasible, propose a sufficient relaxation.</p>
+<h3>Reference answer</h3>
+<p>Infeasible. Operations J1-O3, J4-O2 require at least 16 units of work on M2. With earliest release 2 and capacity 1, their completion cannot precede 2 + ceil(16/1) = 18. The hard deadline 16 is below 18; CP-SAT confirms infeasibility. Relax the additional deadline to 30. A checked schedule finishes at J1=30, J4=25 and satisfies all other constraints.</p>
+</article>
+<article lang="en" id="clarification"><h2>Clarifying missing inputs</h2>
+<h3>Prompt</h3>
+<p>One required value is missing. Ask the shop floor for clarification rather than guessing.</p>
+<pre><code class="json">{
+  &quot;machines&quot;: [
+    &quot;M1&quot;,
+    &quot;M2&quot;,
+    &quot;M3&quot;,
+    &quot;M4&quot;
+  ],
+  &quot;jobs&quot;: [
+    {
+      &quot;name&quot;: &quot;J1&quot;,
+      &quot;release&quot;: 3,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J1-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: null,
+            &quot;M3&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 3,
+            &quot;M4&quot;: 1
+          },
+          &quot;fixture&quot;: &quot;F2&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J1-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J2&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J2-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 1
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J2-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 8,
+            &quot;M3&quot;: 9
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 2,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J2-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 4,
+            &quot;M1&quot;: 2
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M1&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J3&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J3-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 5,
+            &quot;M4&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 3,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J3-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M3&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M3&quot;: 1
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J3-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 5,
+            &quot;M4&quot;: 7
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M4&quot;: 2
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;J4&quot;,
+      &quot;release&quot;: 2,
+      &quot;due&quot;: null,
+      &quot;operations&quot;: [
+        {
+          &quot;name&quot;: &quot;J4-O1&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 2,
+            &quot;M3&quot;: 3
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 2,
+            &quot;M4&quot;: 0,
+            &quot;M3&quot;: 0
+          },
+          &quot;fixture&quot;: &quot;F1&quot;
+        },
+        {
+          &quot;name&quot;: &quot;J4-O2&quot;,
+          &quot;eligible&quot;: {
+            &quot;M2&quot;: 8
+          },
+          &quot;setup&quot;: {
+            &quot;M2&quot;: 0
+          },
+          &quot;fixture&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;J4-O3&quot;,
+          &quot;eligible&quot;: {
+            &quot;M1&quot;: 1,
+            &quot;M2&quot;: 7,
+            &quot;M4&quot;: 5
+          },
+          &quot;setup&quot;: {
+            &quot;M1&quot;: 0,
+            &quot;M2&quot;: 0,
+            &quot;M4&quot;: 3
+          },
+          &quot;fixture&quot;: null
+        }
+      ]
+    }
+  ],
+  &quot;fixtures&quot;: [
+    &quot;F1&quot;,
+    &quot;F2&quot;
+  ],
+  &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+  &quot;fixture_capacities&quot;: {
+    &quot;F1&quot;: 3,
+    &quot;F2&quot;: 1
+  },
+  &quot;downtimes&quot;: {
+    &quot;M2&quot;: [
+      [
+        5,
+        9
+      ],
+      [
+        20,
+        22
+      ]
+    ]
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      8,
+      10
+    ]
+  ],
+  &quot;objective&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;
+}</code></pre>
+<h3>Reference answer</h3>
+<p>What is the processing duration of J1-O1 on M2, in minutes, excluding setup?</p>
+</article>
+<article lang="en" id="counterfactual"><h2>Counterfactual scheduling</h2>
+<h3>Prompt</h3>
+<p>Suppose an outage on M4 during [2,7) was known in advance. Keep all other conditions. Replan from scratch, check the original plan, compare primary optima and provide a schedule or infeasibility. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs and original schedule</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;machines&quot;: [
+      &quot;M1&quot;,
+      &quot;M2&quot;,
+      &quot;M3&quot;,
+      &quot;M4&quot;
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;name&quot;: &quot;J1&quot;,
+        &quot;release&quot;: 3,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J1-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7,
+              &quot;M3&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 1
+            },
+            &quot;fixture&quot;: &quot;F2&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J2&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J2-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 1
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J2-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 9
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 2,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J2-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 4,
+              &quot;M1&quot;: 2
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M1&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J3&quot;,
+        &quot;release&quot;: 0,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J3-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 5,
+              &quot;M4&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 3,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J3-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M3&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M3&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J3-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 5,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J4&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J4-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J4-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J4-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M2&quot;: 7,
+              &quot;M4&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M2&quot;: 0,
+              &quot;M4&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;fixtures&quot;: [
+      &quot;F1&quot;,
+      &quot;F2&quot;
+    ],
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;fixture_capacities&quot;: {
+      &quot;F1&quot;: 3,
+      &quot;F2&quot;: 1
+    },
+    &quot;downtimes&quot;: {
+      &quot;M2&quot;: [
+        [
+          5,
+          9
+        ],
+        [
+          20,
+          22
+        ]
+      ]
+    },
+    &quot;shift_calendar&quot;: [
+      [
+        8,
+        10
+      ]
+    ],
+    &quot;objective&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;
+  },
+  &quot;history&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective_type&quot;: &quot;makespan&quot;,
+    &quot;objective_value&quot;: 31,
+    &quot;makespan&quot;: 31,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;schedule&quot;: [
+      {
+        &quot;operation&quot;: &quot;J1-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O3&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 3
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 15
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 25,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 0,
+        &quot;end&quot;: 12
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O2&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O3&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 31
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O1&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 11
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O2&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 11,
+        &quot;end&quot;: 19
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 24,
+        &quot;end&quot;: 25
+      }
+    ]
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The old plan is invalid but replanning preserves the primary optimum: 31 → 31 (+0).</p>
+<p>With advance notice, J3-O1 can move from M4 to M2. The schedule changes but still finishes at minute 31.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 31,
+  &quot;event&quot;: {
+    &quot;machine&quot;: &quot;M4&quot;,
+    &quot;window&quot;: [
+      2,
+      7
+    ]
+  },
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;original_schedule_feasible&quot;: false,
+  &quot;objective&quot;: 31,
+  &quot;delta&quot;: 0,
+  &quot;effect&quot;: &quot;schedule_changed&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective_type&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;objective_value&quot;: 31,
+    &quot;makespan&quot;: 31,
+    &quot;schedule&quot;: [
+      {
+        &quot;operation&quot;: &quot;J1-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O3&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 23,
+        &quot;end&quot;: 31
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 3
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 15
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 27
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O1&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 0,
+        &quot;end&quot;: 13
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O2&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O3&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 31
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 7,
+        &quot;end&quot;: 11
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O2&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 13,
+        &quot;end&quot;: 23
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 27,
+        &quot;end&quot;: 28
+      }
+    ]
+  }
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="bottleneck_analysis"><h2>Bottleneck analysis</h2>
+<h3>Prompt</h3>
+<p>Run a separate trial for each machine: reduce every eligible processing duration on one machine by one tick (minimum one), leaving setup unchanged. List marginal effects on the primary objective and the most beneficial machines. Do not assume a unique bottleneck. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;machines&quot;: [
+      &quot;M1&quot;,
+      &quot;M2&quot;,
+      &quot;M3&quot;,
+      &quot;M4&quot;
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;name&quot;: &quot;J1&quot;,
+        &quot;release&quot;: 3,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J1-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7,
+              &quot;M3&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 1
+            },
+            &quot;fixture&quot;: &quot;F2&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J2&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J2-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 1
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J2-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 9
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 2,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J2-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 4,
+              &quot;M1&quot;: 2
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M1&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J3&quot;,
+        &quot;release&quot;: 0,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J3-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 5,
+              &quot;M4&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 3,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J3-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M3&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M3&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J3-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 5,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J4&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J4-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J4-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J4-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M2&quot;: 7,
+              &quot;M4&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M2&quot;: 0,
+              &quot;M4&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;fixtures&quot;: [
+      &quot;F1&quot;,
+      &quot;F2&quot;
+    ],
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;fixture_capacities&quot;: {
+      &quot;F1&quot;: 3,
+      &quot;F2&quot;: 1
+    },
+    &quot;downtimes&quot;: {
+      &quot;M2&quot;: [
+        [
+          5,
+          9
+        ],
+        [
+          20,
+          22
+        ]
+      ]
+    },
+    &quot;shift_calendar&quot;: [
+      [
+        8,
+        10
+      ]
+    ],
+    &quot;objective&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The largest primary-objective reduction in the single-machine trials is 1, achieved by: M1, M2, M3, M4.</p>
+<table class="trials"><thead><tr><th scope="col">Machine</th><th scope="col">Before (min)</th><th scope="col">After (min)</th><th scope="col">Saved (min)</th></tr></thead><tbody><tr class="best"><td>M1</td><td>31</td><td>30</td><td>1</td></tr><tr class="best"><td>M2</td><td>31</td><td>30</td><td>1</td></tr><tr class="best"><td>M3</td><td>31</td><td>30</td><td>1</td></tr><tr class="best"><td>M4</td><td>31</td><td>30</td><td>1</td></tr></tbody></table>
+<details><summary>Trial results</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 31,
+  &quot;trials&quot;: [
+    {
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    }
+  ],
+  &quot;best_machines&quot;: [
+    &quot;M1&quot;,
+    &quot;M2&quot;,
+    &quot;M3&quot;,
+    &quot;M4&quot;
+  ],
+  &quot;gain&quot;: 1,
+  &quot;objective&quot;: 30,
+  &quot;status&quot;: &quot;OPTIMAL&quot;
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="improvement"><h2>Improvement recommendation</h2>
+<h3>Prompt</h3>
+<p>Run a separate trial for each machine: reduce every eligible processing duration on one machine by one tick (minimum one), leaving setup unchanged. Recommend at most one investment and give the corresponding schedule. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;machines&quot;: [
+      &quot;M1&quot;,
+      &quot;M2&quot;,
+      &quot;M3&quot;,
+      &quot;M4&quot;
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;name&quot;: &quot;J1&quot;,
+        &quot;release&quot;: 3,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J1-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7,
+              &quot;M3&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 1
+            },
+            &quot;fixture&quot;: &quot;F2&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J2&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J2-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 1
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J2-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 9
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 2,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J2-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 4,
+              &quot;M1&quot;: 2
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M1&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J3&quot;,
+        &quot;release&quot;: 0,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J3-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 5,
+              &quot;M4&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 3,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J3-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M3&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M3&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J3-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 5,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J4&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J4-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J4-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J4-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M2&quot;: 7,
+              &quot;M4&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M2&quot;: 0,
+              &quot;M4&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;fixtures&quot;: [
+      &quot;F1&quot;,
+      &quot;F2&quot;
+    ],
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;fixture_capacities&quot;: {
+      &quot;F1&quot;: 3,
+      &quot;F2&quot;: 1
+    },
+    &quot;downtimes&quot;: {
+      &quot;M2&quot;: [
+        [
+          5,
+          9
+        ],
+        [
+          20,
+          22
+        ]
+      ]
+    },
+    &quot;shift_calendar&quot;: [
+      [
+        8,
+        10
+      ]
+    ],
+    &quot;objective&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The largest primary-objective reduction in the single-machine trials is 1, achieved by: M1, M2, M3, M4. Upgrade M1.</p>
+<p>All four single-machine upgrades tie. Choosing M1 reduces the makespan from 31 to 30 minutes. If costs differ, compare the quotes first.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 31,
+  &quot;trials&quot;: [
+    {
+      &quot;machine&quot;: &quot;M1&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M2&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M3&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    },
+    {
+      &quot;machine&quot;: &quot;M4&quot;,
+      &quot;status&quot;: &quot;OPTIMAL&quot;,
+      &quot;objective&quot;: 30,
+      &quot;gain&quot;: 1
+    }
+  ],
+  &quot;best_machines&quot;: [
+    &quot;M1&quot;,
+    &quot;M2&quot;,
+    &quot;M3&quot;,
+    &quot;M4&quot;
+  ],
+  &quot;gain&quot;: 1,
+  &quot;objective&quot;: 30,
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;selected_machine&quot;: &quot;M1&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective_type&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;objective_value&quot;: 30,
+    &quot;makespan&quot;: 30,
+    &quot;schedule&quot;: [
+      {
+        &quot;operation&quot;: &quot;J1-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 21
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O3&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 3
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 14
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 21,
+        &quot;end&quot;: 25
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 7,
+        &quot;end&quot;: 19
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O2&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 19,
+        &quot;end&quot;: 25
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 25,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 5,
+        &quot;end&quot;: 7
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O2&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 12,
+        &quot;end&quot;: 20
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O3&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 30
+      }
+    ]
+  }
+}</code></pre>
+</details>
+</article>
+<article lang="en" id="rescheduling"><h2>Dynamic rescheduling</h2>
+<h3>Prompt</h3>
+<p>At time 2 add an outage on M4 during [2,7). Freeze all earlier work and material flows, carry over WIP, inventory and transfers in transit where applicable, then reschedule. Call analyze_cpsat and wait for the solver result before answering.</p>
+<details><summary>Production inputs and original schedule</summary>
+<pre><code class="json">{
+  &quot;instance&quot;: {
+    &quot;machines&quot;: [
+      &quot;M1&quot;,
+      &quot;M2&quot;,
+      &quot;M3&quot;,
+      &quot;M4&quot;
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;name&quot;: &quot;J1&quot;,
+        &quot;release&quot;: 3,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J1-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7,
+              &quot;M3&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 3,
+              &quot;M4&quot;: 1
+            },
+            &quot;fixture&quot;: &quot;F2&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J1-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J2&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J2-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 1
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J2-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 8,
+              &quot;M3&quot;: 9
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 2,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J2-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 4,
+              &quot;M1&quot;: 2
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M1&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J3&quot;,
+        &quot;release&quot;: 0,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J3-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 5,
+              &quot;M4&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 3,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J3-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M3&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M3&quot;: 1
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J3-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 5,
+              &quot;M4&quot;: 7
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M4&quot;: 2
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;J4&quot;,
+        &quot;release&quot;: 2,
+        &quot;due&quot;: null,
+        &quot;operations&quot;: [
+          {
+            &quot;name&quot;: &quot;J4-O1&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 2,
+              &quot;M3&quot;: 3
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 2,
+              &quot;M4&quot;: 0,
+              &quot;M3&quot;: 0
+            },
+            &quot;fixture&quot;: &quot;F1&quot;
+          },
+          {
+            &quot;name&quot;: &quot;J4-O2&quot;,
+            &quot;eligible&quot;: {
+              &quot;M2&quot;: 8
+            },
+            &quot;setup&quot;: {
+              &quot;M2&quot;: 0
+            },
+            &quot;fixture&quot;: null
+          },
+          {
+            &quot;name&quot;: &quot;J4-O3&quot;,
+            &quot;eligible&quot;: {
+              &quot;M1&quot;: 1,
+              &quot;M2&quot;: 7,
+              &quot;M4&quot;: 5
+            },
+            &quot;setup&quot;: {
+              &quot;M1&quot;: 0,
+              &quot;M2&quot;: 0,
+              &quot;M4&quot;: 3
+            },
+            &quot;fixture&quot;: null
+          }
+        ]
+      }
+    ],
+    &quot;fixtures&quot;: [
+      &quot;F1&quot;,
+      &quot;F2&quot;
+    ],
+    &quot;pause_policy&quot;: &quot;calendar_only&quot;,
+    &quot;fixture_capacities&quot;: {
+      &quot;F1&quot;: 3,
+      &quot;F2&quot;: 1
+    },
+    &quot;downtimes&quot;: {
+      &quot;M2&quot;: [
+        [
+          5,
+          9
+        ],
+        [
+          20,
+          22
+        ]
+      ]
+    },
+    &quot;shift_calendar&quot;: [
+      [
+        8,
+        10
+      ]
+    ],
+    &quot;objective&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;
+  },
+  &quot;history&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective_type&quot;: &quot;makespan&quot;,
+    &quot;objective_value&quot;: 31,
+    &quot;makespan&quot;: 31,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;schedule&quot;: [
+      {
+        &quot;operation&quot;: &quot;J1-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O3&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 3
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 15
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 25,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 0,
+        &quot;end&quot;: 12
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O2&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O3&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 22,
+        &quot;end&quot;: 31
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O1&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 11
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O2&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 11,
+        &quot;end&quot;: 19
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 24,
+        &quot;end&quot;: 25
+      }
+    ]
+  }
+}</code></pre>
+</details>
+<h3>Reference answer</h3>
+<p>The primary optimum changes: 31 → 32 (+1). The executed trace on [0,2) was checked and is unchanged.</p>
+<p>By the time the outage is announced, J3-O1 has already spent 2 minutes on M4. Keep that progress and resume at minute 7. The shop finishes at minute 32.</p>
+<details><summary>Full results and schedule</summary>
+<pre><code class="json">{
+  &quot;solver&quot;: &quot;CP-SAT&quot;,
+  &quot;objective_type&quot;: &quot;makespan&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;baseline&quot;: 31,
+  &quot;event&quot;: {
+    &quot;machine&quot;: &quot;M4&quot;,
+    &quot;window&quot;: [
+      2,
+      7
+    ]
+  },
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;original_schedule_feasible&quot;: false,
+  &quot;objective&quot;: 32,
+  &quot;delta&quot;: 1,
+  &quot;effect&quot;: &quot;objective_changed&quot;,
+  &quot;schedule&quot;: {
+    &quot;status&quot;: &quot;OPTIMAL&quot;,
+    &quot;objective_type&quot;: &quot;makespan&quot;,
+    &quot;time_unit&quot;: &quot;minute&quot;,
+    &quot;objective_value&quot;: 32,
+    &quot;makespan&quot;: 32,
+    &quot;schedule&quot;: [
+      {
+        &quot;operation&quot;: &quot;J1-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 3,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 16,
+        &quot;end&quot;: 22
+      },
+      {
+        &quot;operation&quot;: &quot;J1-O3&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 24,
+        &quot;end&quot;: 32
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O1&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 2,
+        &quot;end&quot;: 3
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O2&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 4,
+        &quot;end&quot;: 16
+      },
+      {
+        &quot;operation&quot;: &quot;J2-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 25,
+        &quot;end&quot;: 30
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O1&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 0,
+        &quot;end&quot;: 17
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O2&quot;,
+        &quot;machine&quot;: &quot;M3&quot;,
+        &quot;start&quot;: 17,
+        &quot;end&quot;: 23
+      },
+      {
+        &quot;operation&quot;: &quot;J3-O3&quot;,
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 23,
+        &quot;end&quot;: 32
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O1&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 10,
+        &quot;end&quot;: 14
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O2&quot;,
+        &quot;machine&quot;: &quot;M2&quot;,
+        &quot;start&quot;: 14,
+        &quot;end&quot;: 24
+      },
+      {
+        &quot;operation&quot;: &quot;J4-O3&quot;,
+        &quot;machine&quot;: &quot;M1&quot;,
+        &quot;start&quot;: 24,
+        &quot;end&quot;: 25
+      }
+    ]
+  },
+  &quot;freeze_until&quot;: 2,
+  &quot;state_before_arrivals&quot;: {
+    &quot;completed&quot;: {},
+    &quot;in_progress&quot;: {
+      &quot;J3-O1&quot;: {
+        &quot;machine&quot;: &quot;M4&quot;,
+        &quot;start&quot;: 0,
+        &quot;segments&quot;: [
+          [
+            0,
+            2
+          ]
+        ],
+        &quot;completed_at&quot;: null,
+        &quot;worked&quot;: 2
+      }
+    }
+  }
+}</code></pre>
+</details>
+</article>
+</main></body></html>

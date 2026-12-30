@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>多订单纱线网络 · 训练样例</title><style>
+* {box-sizing:border-box}
+html {font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#172d44;background:#eff5f8}
+body {max-width:1020px;margin:0 auto;padding:1.5rem}
+h1 {font-size:1.6rem;margin:0 0 1.2rem;line-height:1.45;letter-spacing:-.01em}
+article {background:white;padding:1.55rem 2rem 1.75rem;margin-bottom:1.5rem;border:1px solid #d8e4e9;border-radius:8px;overflow-wrap:anywhere;scroll-margin:1rem}
+h2 {color:#116863;font-size:1.28rem;margin:0 0 1.15rem;padding-bottom:.65rem;border-bottom:1px solid #c9d7de;line-height:1.45}
+h3 {font-size:1.06rem;color:#24528c;margin:1.05rem 0 .4rem}h3:last-of-type{color:#10664f}
+h4,h5 {font-size:1.03rem;margin:1.15rem 0 .4rem}p {margin:.45rem 0}
+pre {font:14px/1.52 Consolas,"Liberation Mono",monospace;color:#e4f0f9;background:#142c43;padding:1rem 1.2rem;border-radius:6px;overflow:auto;max-height:18rem;tab-size:4;margin:.75rem 0;white-space:pre}
+code {font-family:Consolas,"Liberation Mono",monospace}p code {font-size:.92em;color:#234a68;background:#edf4f8;padding:.1em .25em}
+math[display=block] {font-size:1.13rem;background:#f5f9fa;overflow:auto;max-width:100%;padding:.9rem;margin:.7rem 0}
+table {width:100%;border-collapse:collapse;margin:.85rem 0;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td {border:1px solid #d3e1e5;padding:.36rem .75rem;text-align:left}th{background:#eaf3f6}tbody tr:nth-child(even){background:#f7fafb}
+details {margin:.65rem 0}summary{cursor:pointer;color:#365b75;font-weight:500;padding:.36rem .7rem;border-radius:5px;background:#f0f6f8}summary:hover{background:#e5eff3}summary:focus-visible{outline:2px solid #116863}
+details[open]>summary{margin-bottom:.5rem} .trials td:not(:first-child), .trials th:not(:first-child){text-align:right}
+.trials .best {color:#075e4c;background:#e7f5ef;font-weight:600}
+@media(max-width:680px){html{font-size:15px}body{padding:.75rem}article{padding:1rem}table{display:block;overflow:auto}th,td{padding:.3rem .5rem}pre{font-size:13px;padding:.75rem}}
+@media print{body,article{padding:0;border:none}article{break-before:page}article:first-of-type{break-before:auto}h1,h2,h3,h4,summary{break-after:avoid}pre{white-space:pre-wrap;max-height:none;background:#fff;color:#193249}}
+</style></head><body><main><h1>多订单纱线网络 · 训练样例</h1>
+<article lang="zh" id="modeling"><h2>源题与完整排产</h2>
+<h3>输入问题</h3>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+<p>请依次给出数学模型、可独立运行的 Python OR-Tools CP-SAT 求解代码、一份已验证的最优排产结果（JSON）和简要说明。请勿绘图。</p>
+<p>质量序列为 [起始槽, 逐分钟整数数组]，1 表示 0.1 kg，中间的 0 表示该分钟无流量。</p>
+<h3>参考答案</h3>
+<h4>数学模型</h4>
+<p>对订单 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math>、设备 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math>、边 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi></mrow></math> 和分钟 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math>，令加工量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math>、发料量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi></mrow></math>、到料量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math> 和各库存都是非负整数，单位为 0.1 kg。设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>e</mi></msub></mrow></math> 为运输时延，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub><mo>,</mo><msub><mi>V</mi><mi>e</mi></msub></mrow></math> 为 kg/h 速率上限；负槽发料为零。</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>a</mi><mrow><mi>j</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>j</mi><mi>e</mi><mo>,</mo><mi>t</mi><mo>-</mo><msub><mi>L</mi><mi>e</mi></msub></mrow></msub><mo>,</mo><mspace width="2em"/><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>q</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>R</mi><mi>s</mi></msub><mo>/</mo><mn>6</mn><mo>,</mo><mspace width="1em"/><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>f</mi><mrow><mi>j</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>V</mi><mi>e</mi></msub><mo>/</mo><mn>6</mn><mo>.</mo></mrow></math>
+<p>令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>,</mo><mi>D</mi></mrow></math> 为该设备的入边到料和出边发料之和，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>I</mi><mo>,</mo><mi>O</mi><mo>,</mo><mi>W</mi></mrow></math> 为输入、输出、在途库存。在对应库存存在处分别有：</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable><mtr><mtd style="text-align:right"><mrow><msub><mi>I</mi><mrow><mi>j</mi><mi>s</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>I</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>q</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><munder><mo>∑</mo><mi>j</mi></munder><mo>(</mo><msub><mi>I</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>)</mo></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msubsup><mi>B</mi><mi>s</mi><mrow><mi>i</mi><mi>n</mi></mrow></msubsup><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow><msub><mi>O</mi><mrow><mi>j</mi><mi>s</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>O</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>D</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>q</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><msub><mi>D</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msub><mi>O</mi><mrow><mi>j</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow><msub><mi>W</mi><mrow><mi>j</mi><mi>e</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>=</mo><msub><mi>W</mi><mrow><mi>j</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>f</mi><mrow><mi>j</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>-</mo><msub><mi>a</mi><mrow><mi>j</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>,</mo></mrow></mtd><mtd style="text-align:right"><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>W</mi><mrow><mi>j</mi><mi>e</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msubsup><mi>B</mi><mi>e</mi><mrow><mi>t</mi><mi>r</mi></mrow></msubsup><mo>,</mo></mrow></mtd></mtr><mtr><mtd style="text-align:right"><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>O</mi><mrow><mi>j</mi><mi>s</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mtd><mtd style="text-align:left"><mrow><mo>≤</mo><msubsup><mi>B</mi><mi>s</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msubsup><mo>.</mo></mrow></mtd></mtr></mtable></math>
+<p>以上库存首尾为零；各源设备累计加工对应原料，末端累计加工订单总量。分流按题设令每单正发料出边数等于全部出边数或 1（未使用为 0）。</p>
+<p>删除设备不可用分钟后，每个订单的正加工槽形成唯一连续段 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>[</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo></mrow></math> 或为空。设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math> 为释放对应的可用槽序号，紧邻前单为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math>，准备量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math> 为纱种和颜色变化时长之和；首单使用首次准备时长、前单结束记为 0。安排紧邻加工前的准备段，按设备排序并满足：</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mrow><mi>j</mi><mi>s</mi></mrow></msub><mo>-</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi><mi>s</mi></mrow></msub><mo>≥</mo><mo movablelimits="true">max</mo><mo>(</mo><msub><mi>v</mi><mrow><mi>i</mi><mi>s</mi></mrow></msub><mo>,</mo><msub><mi>r</mi><mrow><mi>j</mi><mi>s</mi></mrow></msub><mo>)</mo><mo>.</mo></mrow></math>
+<p>完工 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></math> 是末端最后加工槽的实际结束时刻，不得超过给定硬截止或规划期。软交期和权重记为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>,</mo><msub><mi>w</mi><mi>j</mi></msub></mrow></math>。目标：</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo movablelimits="true">min</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mo movablelimits="true">max</mo><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>C</mi><mi>j</mi></msub><mo>-</mo><msub><mi>d</mi><mi>j</mi></msub><mo>)</mo></mrow></math>
+<h4>求解代码</h4>
+<pre><code class="python">import json
+import time
+from ortools.sat.python import cp_model
+
+
+def _search(x, seconds, build):
+    # 最后一次释放和停机后，可删除没有加工、发运、在途和准备的空闲分钟。
+    # 每个质量量子最多经过每台设备和每条边一次。
+    stop = time.monotonic() + seconds
+    lots, stages, edges = x[&#x27;orders&#x27;], x[&#x27;stages&#x27;], x[&#x27;edges&#x27;]
+    windows = x[&#x27;shift_calendar&#x27;] + [w for v in x[&#x27;downtimes&#x27;].values() for w in v]
+    release = max(o[&#x27;release&#x27;] for o in lots)
+    last = max([release] + [end for _, end in windows])
+    effort = sum(x[&#x27;changeover&#x27;].values())
+    mass = sum(round(10 * o[&#x27;quantity_kg&#x27;]) for o in lots)
+    delays = sum(e[&#x27;transfer_delay_minutes&#x27;] for e in edges)
+    bound = last + len(stages) * len(lots) * effort + mass * (len(stages) + len(edges) + delays)
+    if x[&#x27;horizon_slots&#x27;] is not None:
+        bound = min(bound, x[&#x27;horizon_slots&#x27;])
+    if all(o[&#x27;deadline&#x27;] is not None for o in lots):
+        bound = min(bound, max(o[&#x27;deadline&#x27;] for o in lots))
+    if any(o[&#x27;deadline&#x27;] is not None and o[&#x27;deadline&#x27;] &lt;= o[&#x27;release&#x27;] for o in lots):
+        # 该冲突与规划期无关，仍由 CP-SAT 验证。
+        bound = 1
+    speed = min(v[&#x27;rate_kg_per_hour&#x27;] // 6 for v in stages.values())
+    h = min(bound, max(8, release + len(stages) + delays + len(lots) * effort + (mass + speed - 1) // speed))
+    while True:
+        if h * len(lots) * (len(stages) + len(edges)) &gt; 150000 or time.monotonic() &gt;= stop:
+            return {&#x27;status&#x27;: &#x27;UNKNOWN&#x27;, &#x27;objective&#x27;: None}
+        model, extract = build(x, h)
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = max(0.001, stop - time.monotonic())
+        solver.parameters.num_search_workers = 4
+        status = solver.solve(model)
+        if status == cp_model.INFEASIBLE and h &lt; bound:
+            h = min(bound, 2 * h)
+            continue
+        if status != cp_model.OPTIMAL:
+            return {&#x27;status&#x27;: solver.status_name(status), &#x27;objective&#x27;: None}
+        plan = extract(solver)
+        if h == bound or x[&#x27;objective&#x27;] == &#x27;makespan&#x27; or not plan[&#x27;objective&#x27;]:
+            return plan
+        # 更优的拖期目标为每张订单的完工时间提供上界。
+        best = plan[&#x27;objective&#x27;] - 1
+        weighted = x[&#x27;objective&#x27;] == &#x27;weighted_tardiness&#x27;
+        limit = max(o[&#x27;due&#x27;] + best // (o[&#x27;weight&#x27;] if weighted else 1) for o in lots)
+        if limit &lt;= h:
+            return plan
+        h = min(bound, limit)
+
+
+def _result(x, solver, q, d, ends):
+    # 紧凑数组保留中间的零，包括所有日历暂停。
+    def pack(variables):
+        values = [solver.value(v) for v in variables]
+        slots = [t for t, v in enumerate(values) if v]
+        return [slots[0], values[slots[0]:slots[-1] + 1]] if slots else [0, []]
+
+    orders = {o[&#x27;id&#x27;]: o for o in x[&#x27;orders&#x27;]}
+    proc = {j: {s: pack(q[j, s]) for s in x[&#x27;stages&#x27;]} for j in orders}
+    sent = {j: {a + &#x27;-&gt;&#x27; + b: pack(d[j, (a, b)]) for k, (a, b) in d if k == j} for j in orders}
+    setups = []
+    c = x[&#x27;changeover&#x27;]
+    for s in x[&#x27;stages&#x27;]:
+        closed = x[&#x27;shift_calendar&#x27;] + x[&#x27;downtimes&#x27;].get(s, [])
+        prev = None
+        for first, j in sorted((proc[j][s][0], j) for j in orders if proc[j][s][1]):
+            order = orders[j]
+            needed = c[&#x27;initial_minutes&#x27;] if prev is None else sum(
+                c[k + &#x27;_minutes&#x27;] for k in (&#x27;yarn&#x27;, &#x27;color&#x27;) if prev[k] != order[k])
+            if needed:
+                start = first
+                while needed and start:
+                    start -= 1
+                    needed -= int(not any(a &lt;= start &lt; b for a, b in closed))
+                if needed:
+                    raise ValueError(&#x27;insufficient setup time&#x27;)
+                setups.append({&#x27;order&#x27;: j, &#x27;stage&#x27;: s, &#x27;start&#x27;: start, &#x27;end&#x27;: first})
+            prev = order
+    finish = {j: solver.value(ends[j]) for j in orders}
+    return {&#x27;status&#x27;: &#x27;OPTIMAL&#x27;, &#x27;objective&#x27;: round(solver.objective_value),
+            &#x27;completion_time_minutes&#x27;: max(finish.values()), &#x27;completion_by_order&#x27;: finish,
+            &#x27;processing&#x27;: proc, &#x27;departures&#x27;: sent, &#x27;setups&#x27;: setups}
+
+
+def _cumulative(x, h):
+    m = cp_model.CpModel()
+    J = {o[&#x27;id&#x27;]: o for o in x[&#x27;orders&#x27;]}
+    S = x[&#x27;stages&#x27;]
+    E = {(e[&#x27;source&#x27;], e[&#x27;target&#x27;]): e for e in x[&#x27;edges&#x27;]}
+    T = range(h)
+    cap = lambda kg: round(10 * kg)
+    flag = lambda: m.new_bool_var(&#x27;&#x27;)
+    P, q, D, d = {}, {}, {}, {}
+
+    # 边界 t 的累计量不包含槽 t 内的作业。
+    def series(limit, rate):
+        dose = [m.new_int_var(0, min(limit, rate // 6), &#x27;&#x27;) for t in T]
+        total = [0] + [m.new_int_var(0, limit, &#x27;&#x27;) for t in T]
+        for t in T:
+            m.add(total[t + 1] == total[t] + dose[t])
+        return dose, total
+
+    for j, lot in J.items():
+        size = cap(lot[&#x27;quantity_kg&#x27;])
+        for s in S:
+            q[j, s], P[j, s] = series(size, S[s][&#x27;rate_kg_per_hour&#x27;])
+        for e in E:
+            d[j, e], D[j, e] = series(size, E[e][&#x27;transport_rate_kg_per_hour&#x27;])
+
+    def arrived(j, e, t):
+        return D[j, e][max(0, t - E[e][&#x27;transfer_delay_minutes&#x27;])]
+
+    for e, edge in E.items():
+        for t in T:
+            m.add(sum(d[j, e][t] for j in J) &lt;= edge[&#x27;transport_rate_kg_per_hour&#x27;] // 6)
+            m.add(sum(D[j, e][t+1] - arrived(j, e, t+1) for j in J) &lt;= cap(edge[&#x27;transit_capacity_kg&#x27;]))
+        for j in J:
+            m.add(D[j, e][h] == arrived(j, e, h))
+
+    finish = {}
+    for s, machine in S.items():
+        inc = [e for e in E if e[1] == s]
+        out = [e for e in E if e[0] == s]
+        for t in T:
+            inputs, outputs = [], []
+            for j in J:
+                if inc:
+                    ready = sum(arrived(j, e, t+1) for e in inc) - P[j, s][t]
+                    m.add(ready &gt;= q[j, s][t])
+                    inputs.append(ready)
+                if out:
+                    left = P[j, s][t] - sum(D[j, e][t+1] for e in out)
+                    m.add(left &gt;= 0)
+                    outputs.append(left + q[j, s][t])
+            if inc:
+                m.add(sum(inputs) &lt;= cap(machine[&#x27;input_buffer_capacity_kg&#x27;]))
+            if out:
+                m.add(sum(outputs) &lt;= cap(machine[&#x27;output_buffer_capacity_kg&#x27;]))
+        for j in J:
+            required = sum(D[j, e][h] for e in inc) if inc else cap(J[j][&#x27;raw_kg&#x27;][s])
+            m.add(P[j, s][h] == required)
+            m.add(P[j, s][h] == (sum(D[j, e][h] for e in out) if out else cap(J[j][&#x27;quantity_kg&#x27;])))
+
+        # 只对可用分钟编号，停机后首个可用槽即恢复加工。
+        closed = x[&#x27;shift_calendar&#x27;] + x[&#x27;downtimes&#x27;].get(s, [])
+        free = [t for t in T if not any(a &lt;= t &lt; b for a, b in closed)]
+        for t in set(T) - set(free):
+            for j in J:
+                m.add(q[j, s][t] == 0)
+        n = len(free)
+        used, starts, ends = {}, {}, {}
+        for j in J:
+            on = [flag() for _ in free]
+            for t, active in zip(free, on):
+                m.add(q[j, s][t] &gt;= active)
+                m.add(q[j, s][t] &lt;= active * (machine[&#x27;rate_kg_per_hour&#x27;] // 6))
+            used[j] = flag()
+            starts[j] = m.new_int_var(0, n, &#x27;&#x27;)
+            ends[j] = m.new_int_var(0, n, &#x27;&#x27;)
+            m.add_min_equality(starts[j], [n] + [n - (n-i)*v for i, v in enumerate(on)])
+            m.add_max_equality(ends[j], [0] + [(i+1)*v for i, v in enumerate(on)])
+            m.add_max_equality(used[j], [0] + on)
+            m.add(sum(on) == ends[j] - starts[j] + n * (1-used[j]))
+            if not out:
+                finish[j] = m.new_int_var(0, h, &#x27;&#x27;)
+                m.add_max_equality(finish[j], [0] + [(t+1)*v for t, v in zip(free, on)])
+            if s in x[&#x27;routing&#x27;]:
+                flags = [flag() for _ in out]
+                for f, e in zip(flags, out):
+                    m.add(D[j, e][h] &gt;= f)
+                    m.add(D[j, e][h] &lt;= cap(J[j][&#x27;quantity_kg&#x27;]) * f)
+                count = 1 if x[&#x27;routing&#x27;][s] == &#x27;one&#x27; else len(out)
+                m.add(sum(flags) == count * used[j])
+
+        # 虚拟节点对应首次准备；未被选择的设备不准备。
+        c = x[&#x27;changeover&#x27;]
+        empty = flag()
+        arcs = [(0, 0, empty)]
+        m.add(sum(used.values()) == 0).only_enforce_if(empty)
+        for i, j in enumerate(J, 1):
+            head = flag()
+            arcs.extend([(i, i, used[j].Not()), (0, i, head), (i, 0, flag())])
+            ready = sum(t &lt; J[j][&#x27;release&#x27;] for t in free)
+            m.add(starts[j] &gt;= ready + c[&#x27;initial_minutes&#x27;]).only_enforce_if(head)
+            for k, a in enumerate(J, 1):
+                if a == j:
+                    continue
+                next_job = flag()
+                arcs.append((k, i, next_job))
+                gap = sum(c[f + &#x27;_minutes&#x27;] for f in (&#x27;color&#x27;, &#x27;yarn&#x27;) if J[a][f] != J[j][f])
+                m.add(starts[j] &gt;= ends[a] + gap).only_enforce_if(next_job)
+                m.add(starts[j] &gt;= ready + gap).only_enforce_if(next_job)
+        m.add_circuit(arcs)
+
+    for j in J:
+        if J[j][&#x27;deadline&#x27;] is not None:
+            m.add(finish[j] &lt;= J[j][&#x27;deadline&#x27;])
+    if x[&#x27;objective&#x27;] == &#x27;makespan&#x27;:
+        total = m.new_int_var(0, h, &#x27;&#x27;)
+        m.add_max_equality(total, list(finish.values()))
+    else:
+        total = 0
+        for j in J:
+            delay = m.new_int_var(0, h, &#x27;&#x27;)
+            m.add_max_equality(delay, [0, finish[j] - J[j][&#x27;due&#x27;]])
+            total += delay * (J[j][&#x27;weight&#x27;] if x[&#x27;objective&#x27;] == &#x27;weighted_tardiness&#x27; else 1)
+    m.minimize(total)
+    return m, lambda solver: _result(x, solver, q, d, finish)
+
+
+INSTANCE = json.loads(&#x27;{&quot;schema_version&quot;:&quot;yarn-network&quot;,&quot;time_unit&quot;:&quot;minute&quot;,&quot;slot_minutes&quot;:1,&quot;mass_quantum_kg&quot;:0.1,&quot;stages&quot;:{&quot;S1&quot;:{&quot;rate_kg_per_hour&quot;:12,&quot;output_buffer_capacity_kg&quot;:2},&quot;S2&quot;:{&quot;rate_kg_per_hour&quot;:12,&quot;input_buffer_capacity_kg&quot;:2,&quot;output_buffer_capacity_kg&quot;:2},&quot;S3&quot;:{&quot;rate_kg_per_hour&quot;:12,&quot;input_buffer_capacity_kg&quot;:2,&quot;output_buffer_capacity_kg&quot;:2},&quot;S4&quot;:{&quot;rate_kg_per_hour&quot;:12,&quot;input_buffer_capacity_kg&quot;:2}},&quot;edges&quot;:[{&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:24,&quot;transit_capacity_kg&quot;:2,&quot;source&quot;:&quot;S1&quot;,&quot;target&quot;:&quot;S2&quot;},{&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:24,&quot;transit_capacity_kg&quot;:2,&quot;source&quot;:&quot;S1&quot;,&quot;target&quot;:&quot;S3&quot;},{&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:24,&quot;transit_capacity_kg&quot;:2,&quot;source&quot;:&quot;S2&quot;,&quot;target&quot;:&quot;S4&quot;},{&quot;transfer_delay_minutes&quot;:0,&quot;transport_rate_kg_per_hour&quot;:24,&quot;transit_capacity_kg&quot;:2,&quot;source&quot;:&quot;S3&quot;,&quot;target&quot;:&quot;S4&quot;}],&quot;routing&quot;:{&quot;S1&quot;:&quot;all&quot;},&quot;orders&quot;:[{&quot;id&quot;:&quot;A&quot;,&quot;release&quot;:0,&quot;due&quot;:5,&quot;deadline&quot;:null,&quot;weight&quot;:3,&quot;color&quot;:&quot;blue&quot;,&quot;yarn&quot;:&quot;Y1&quot;,&quot;quantity_kg&quot;:0.4,&quot;raw_kg&quot;:{&quot;S1&quot;:0.4}},{&quot;id&quot;:&quot;B&quot;,&quot;release&quot;:0,&quot;due&quot;:7,&quot;deadline&quot;:null,&quot;weight&quot;:1,&quot;color&quot;:&quot;red&quot;,&quot;yarn&quot;:&quot;Y2&quot;,&quot;quantity_kg&quot;:0.4,&quot;raw_kg&quot;:{&quot;S1&quot;:0.4}}],&quot;changeover&quot;:{&quot;initial_minutes&quot;:0,&quot;yarn_minutes&quot;:1,&quot;color_minutes&quot;:1},&quot;shift_calendar&quot;:[[2,4]],&quot;downtimes&quot;:{},&quot;objective&quot;:&quot;weighted_tardiness&quot;,&quot;horizon_slots&quot;:null}&#x27;)
+RESULT = _search(INSTANCE, 60.0, _cumulative)
+print(json.dumps(RESULT, ensure_ascii=False))</code></pre>
+<h4>排产结果</h4>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective&quot;: 6,
+  &quot;completion_time_minutes&quot;: 10,
+  &quot;completion_by_order&quot;: {
+    &quot;A&quot;: 6,
+    &quot;B&quot;: 10
+  },
+  &quot;processing&quot;: {
+    &quot;A&quot;: {
+      &quot;S1&quot;: [
+        0,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        4,
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1&quot;: [
+        6,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        8,
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  &quot;departures&quot;: {
+    &quot;A&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        5,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        4,
+        [
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        9,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        8,
+        [
+          2
+        ]
+      ]
+    }
+  },
+  &quot;setups&quot;: [
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S1&quot;,
+      &quot;start&quot;: 4,
+      &quot;end&quot;: 6
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S2&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S3&quot;,
+      &quot;start&quot;: 5,
+      &quot;end&quot;: 7
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S4&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    }
+  ]
+}</code></pre>
+<h4>简要说明</h4>
+<p>各订单完工时刻（分钟）：A=6, B=10。加权总拖期的最优值为 6。已按订单复核收发料、库存、日历与换线。</p>
+<p>加权总拖期为 3 × (6 − 5) + 1 × (10 − 7) = 6。全部订单在第 10 分钟完成。</p>
+</article>
+<article lang="zh" id="physical_ir"><h2>生产参数提取</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>只返回描述本题全部生产条件和目标的 JSON 对象，不要求解，不附加答案或随机种子。</p>
+<h3>参考答案</h3>
+<pre><code class="json">{
+  &quot;schema_version&quot;: &quot;yarn-network&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;slot_minutes&quot;: 1,
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;stages&quot;: {
+    &quot;S1&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S2&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2
+    }
+  },
+  &quot;edges&quot;: [
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S2&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S3&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S2&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S3&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    }
+  ],
+  &quot;routing&quot;: {
+    &quot;S1&quot;: &quot;all&quot;
+  },
+  &quot;orders&quot;: [
+    {
+      &quot;id&quot;: &quot;A&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: 5,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 3,
+      &quot;color&quot;: &quot;blue&quot;,
+      &quot;yarn&quot;: &quot;Y1&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    },
+    {
+      &quot;id&quot;: &quot;B&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: 7,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 1,
+      &quot;color&quot;: &quot;red&quot;,
+      &quot;yarn&quot;: &quot;Y2&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    }
+  ],
+  &quot;changeover&quot;: {
+    &quot;initial_minutes&quot;: 0,
+    &quot;yarn_minutes&quot;: 1,
+    &quot;color_minutes&quot;: 1
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      2,
+      4
+    ]
+  ],
+  &quot;downtimes&quot;: {},
+  &quot;objective&quot;: &quot;weighted_tardiness&quot;,
+  &quot;horizon_slots&quot;: null
+}</code></pre>
+</article>
+<article lang="zh" id="schedule"><h2>排产方案生成</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>最终仅返回多订单排程 JSON，按订单列出加工、发料、准备、完工时间和优化目标。</p>
+<p>质量序列为 [起始槽, 逐分钟整数数组]，1 表示 0.1 kg，中间的 0 表示该分钟无流量。</p>
+<h3>参考答案</h3>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective&quot;: 6,
+  &quot;completion_time_minutes&quot;: 10,
+  &quot;completion_by_order&quot;: {
+    &quot;A&quot;: 6,
+    &quot;B&quot;: 10
+  },
+  &quot;processing&quot;: {
+    &quot;A&quot;: {
+      &quot;S1&quot;: [
+        0,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        4,
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1&quot;: [
+        6,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        8,
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  &quot;departures&quot;: {
+    &quot;A&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        5,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        4,
+        [
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        9,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        8,
+        [
+          2
+        ]
+      ]
+    }
+  },
+  &quot;setups&quot;: [
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S1&quot;,
+      &quot;start&quot;: 4,
+      &quot;end&quot;: 6
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S2&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S3&quot;,
+      &quot;start&quot;: 5,
+      &quot;end&quot;: 7
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S4&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    }
+  ]
+}</code></pre>
+</article>
+<article lang="zh" id="data_repair"><h2>生产参数纠错</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>核对候选生产参数，说明依据并返回JSON Patch；正确时不修改。</p>
+<pre><code class="json">{
+  &quot;schema_version&quot;: &quot;yarn-network&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;slot_minutes&quot;: 1,
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;stages&quot;: {
+    &quot;S1&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S2&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2
+    }
+  },
+  &quot;edges&quot;: [
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S2&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S3&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S2&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S3&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    }
+  ],
+  &quot;routing&quot;: {
+    &quot;S1&quot;: &quot;all&quot;
+  },
+  &quot;orders&quot;: [
+    {
+      &quot;id&quot;: &quot;A&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: 5,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 3,
+      &quot;color&quot;: &quot;blue&quot;,
+      &quot;yarn&quot;: &quot;Y1&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    },
+    {
+      &quot;id&quot;: &quot;B&quot;,
+      &quot;release&quot;: 1,
+      &quot;due&quot;: 7,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 1,
+      &quot;color&quot;: &quot;red&quot;,
+      &quot;yarn&quot;: &quot;Y2&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    }
+  ],
+  &quot;changeover&quot;: {
+    &quot;initial_minutes&quot;: 0,
+    &quot;yarn_minutes&quot;: 1,
+    &quot;color_minutes&quot;: 1
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      2,
+      4
+    ]
+  ],
+  &quot;downtimes&quot;: {},
+  &quot;objective&quot;: &quot;weighted_tardiness&quot;,
+  &quot;horizon_slots&quot;: null
+}</code></pre>
+<h3>参考答案</h3>
+<p>订单 B 的释放时刻应为 0。</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/orders/1/release&quot;,
+    &quot;value&quot;: 0
+  }
+]</code></pre>
+</article>
+<article lang="zh" id="code_repair"><h2>求解程序纠错</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>核对并返回正确的约束。P 是累计加工量，D 是累计发料量，out 是出边，cap 将 kg 转为整数个 0.1 kg。</p>
+<pre><code class="python">m.add(P[j, s][h] == (sum(D[j, e][h] for e in out) if out else 1 + cap(J[j][&#x27;quantity_kg&#x27;])))</code></pre>
+<h3>参考答案</h3>
+<p>各订单必须守恒。终点累计加工量多算了 1 个 0.1 kg 量子。</p>
+<pre><code class="python">m.add(P[j, s][h] == (sum(D[j, e][h] for e in out) if out else cap(J[j][&#x27;quantity_kg&#x27;])))</code></pre>
+</article>
+<article lang="zh" id="schedule_repair"><h2>排产方案纠错</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>核对候选排程，说明依据并返回JSON Patch；正确时不修改。</p>
+<pre><code class="json">{
+  &quot;status&quot;: &quot;OPTIMAL&quot;,
+  &quot;objective&quot;: 6,
+  &quot;completion_time_minutes&quot;: 10,
+  &quot;completion_by_order&quot;: {
+    &quot;A&quot;: 7,
+    &quot;B&quot;: 10
+  },
+  &quot;processing&quot;: {
+    &quot;A&quot;: {
+      &quot;S1&quot;: [
+        0,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        4,
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1&quot;: [
+        6,
+        [
+          2,
+          2
+        ]
+      ],
+      &quot;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S4&quot;: [
+        8,
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  &quot;departures&quot;: {
+    &quot;A&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        4,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        1,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        5,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        4,
+        [
+          2
+        ]
+      ]
+    },
+    &quot;B&quot;: {
+      &quot;S1-&gt;S2&quot;: [
+        8,
+        [
+          2
+        ]
+      ],
+      &quot;S1-&gt;S3&quot;: [
+        7,
+        [
+          2
+        ]
+      ],
+      &quot;S2-&gt;S4&quot;: [
+        9,
+        [
+          2
+        ]
+      ],
+      &quot;S3-&gt;S4&quot;: [
+        8,
+        [
+          2
+        ]
+      ]
+    }
+  },
+  &quot;setups&quot;: [
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S1&quot;,
+      &quot;start&quot;: 4,
+      &quot;end&quot;: 6
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S2&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S3&quot;,
+      &quot;start&quot;: 5,
+      &quot;end&quot;: 7
+    },
+    {
+      &quot;order&quot;: &quot;B&quot;,
+      &quot;stage&quot;: &quot;S4&quot;,
+      &quot;start&quot;: 6,
+      &quot;end&quot;: 8
+    }
+  ]
+}</code></pre>
+<h3>参考答案</h3>
+<p>订单 A 的末个成品加工槽右端点为 6。</p>
+<pre><code class="json">[
+  {
+    &quot;op&quot;: &quot;replace&quot;,
+    &quot;path&quot;: &quot;/completion_by_order/A&quot;,
+    &quot;value&quot;: 6
+  }
+]</code></pre>
+</article>
+<article lang="zh" id="infeasibility"><h2>可行性诊断</h2>
+<h3>输入问题</h3>
+<details><summary>原题生产条件</summary>
+<p>请按订单安排无损纱线生产。以 1 分钟为一槽，槽号从 0 起，质量以 0.1 kg 为最小单位。</p>
+<p>订单 A：0.4 kg，纱种 Y1，颜色 blue，投入量（S1: 0.4 kg）；释放时刻 0，软交期 5，硬截止 无，权重 3。</p>
+<p>订单 B：0.4 kg，纱种 Y2，颜色 red，投入量（S1: 0.4 kg）；释放时刻 0，软交期 7，硬截止 无，权重 1。</p>
+<p>S1：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 无、2；停机 无。</p>
+<p>S2：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S3：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、2；停机 无。</p>
+<p>S4：最高 12 kg/h；输入、输出缓冲容量（kg）分别为 2、无；停机 无。</p>
+<p>S1-&gt;S2：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S1-&gt;S3：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S2-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>S3-&gt;S4：转运 0 分钟，限速 24 kg/h，在途容量 2 kg。</p>
+<p>每个经过 S1 的订单都要向每条出边分配正质量，各路不要求同步。</p>
+<p>全车间休息时段：[2,4)。每台设备首次准备 0 分钟；相邻订单换纱种加 1 分钟、换色加 1 分钟，两项累加。准备和生产均独占设备，每个订单在所用设备上只加工一段。准备不得早于订单释放，允许提前于到料，占用首个加工槽之前紧邻的可用分钟。准备与加工只因该机停机或车间休息暂停，下一个可用分钟继续。</p>
+<p>独立运输不因设备停机或休息暂停。本槽产出下槽起才可发运；发料经指定时延后到达，先入库再消费。不同订单分别记账、不混料，共享各设备和连接的容量。中间及在途库存期初、期末均为零。同单原料汇合只约束累计质量，不要求逐槽配比；唯一末端设备须完成每张订单总量。</p>
+<p>目标：最小化加权总拖期。</p>
+</details>
+<p>将订单 B 的硬截止设为第 0 分钟，其他条件不变。是否可行？如无解，请给出可行的调整。</p>
+<h3>参考答案</h3>
+<p>不可行。订单 B 在第 0 分钟才释放，至少需要一个生产槽。将截止放宽至第 10 分钟。复核排程中 B 在第 10 分钟完成。</p>
+</article>
+<article lang="zh" id="clarification"><h2>缺失信息澄清</h2>
+<h3>输入问题</h3>
+<p>以下生产资料中缺少一个必要数值。请先向车间确认，不要自行假设。</p>
+<pre><code class="json">{
+  &quot;schema_version&quot;: &quot;yarn-network&quot;,
+  &quot;time_unit&quot;: &quot;minute&quot;,
+  &quot;slot_minutes&quot;: 1,
+  &quot;mass_quantum_kg&quot;: 0.1,
+  &quot;stages&quot;: {
+    &quot;S1&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S2&quot;: {
+      &quot;rate_kg_per_hour&quot;: null,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S3&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2,
+      &quot;output_buffer_capacity_kg&quot;: 2
+    },
+    &quot;S4&quot;: {
+      &quot;rate_kg_per_hour&quot;: 12,
+      &quot;input_buffer_capacity_kg&quot;: 2
+    }
+  },
+  &quot;edges&quot;: [
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S2&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S1&quot;,
+      &quot;target&quot;: &quot;S3&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S2&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    },
+    {
+      &quot;transfer_delay_minutes&quot;: 0,
+      &quot;transport_rate_kg_per_hour&quot;: 24,
+      &quot;transit_capacity_kg&quot;: 2,
+      &quot;source&quot;: &quot;S3&quot;,
+      &quot;target&quot;: &quot;S4&quot;
+    }
+  ],
+  &quot;routing&quot;: {
+    &quot;S1&quot;: &quot;all&quot;
+  },
+  &quot;orders&quot;: [
+    {
+      &quot;id&quot;: &quot;A&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: 5,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 3,
+      &quot;color&quot;: &quot;blue&quot;,
+      &quot;yarn&quot;: &quot;Y1&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    },
+    {
+      &quot;id&quot;: &quot;B&quot;,
+      &quot;release&quot;: 0,
+      &quot;due&quot;: 7,
+      &quot;deadline&quot;: null,
+      &quot;weight&quot;: 1,
+      &quot;color&quot;: &quot;red&quot;,
+      &quot;yarn&quot;: &quot;Y2&quot;,
+      &quot;quantity_kg&quot;: 0.4,
+      &quot;raw_kg&quot;: {
+        &quot;S1&quot;: 0.4
+      }
+    }
+  ],
+  &quot;changeover&quot;: {
+    &quot;initial_minutes&quot;: 0,
+    &quot;yarn_minutes&quot;: 1,
+    &quot;color_minutes&quot;: 1
+  },
+  &quot;shift_calendar&quot;: [
+    [
+      2,
+      4
+    ]
+  ],
+  &quot;downtimes&quot;: {},
+  &quot;objective&quot;: &quot;weighted_tardiness&quot;,
+  &quot;horizon_slots&quot;: null
+}</code></pre>
+<h3>参考答案</h3>
+<p>请补充设备 S2 的最大吞吐率（kg/h）。</p>
+</article>
+</main></body></html>
