@@ -1,1 +1,1 @@
-"""Vendored upstream references; see THIRD_PARTY_NOTICES.md."""
+"""Third-party materials; see the licenses and acknowledgements in the project README."""

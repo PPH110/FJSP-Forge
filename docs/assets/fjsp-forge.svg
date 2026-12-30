@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 188" width="896" height="188" role="img" aria-labelledby="brand description">
+  <title id="brand">FJSP-Forge</title>
+  <desc id="description">Two folded production paths form an F. An amber job advances along the top lane.</desc>
+  <style>
+    .word { fill: #19354a }
+    .top { fill: #13877e }
+    .base { fill: #2e6088 }
+    .fold { fill: #164661 }
+    .spark { fill: #e69043 }
+    @media (prefers-color-scheme: dark) {
+      .word { fill: #e7f1f6 }
+      .top { fill: #53d1bd }
+      .base { fill: #80b7e1 }
+      .fold { fill: #4780a7 }
+      .spark { fill: #ffb76d }
+    }
+  </style>
+  <g id="mark">
+    <path class="base" d="M20 112 54 78H149L119 108H76L20 164Z"/>
+    <path class="fold" d="M20 112 54 78H82L20 140Z"/>
+    <path class="top" d="M20 65 53 32Q58 27 66 27H145L115 57H66L20 103Z"/>
+    <path class="spark" d="M158 27H191L161 57H128Z"/>
+  </g>
+  <g class="word" fill-rule="evenodd" transform="translate(208 45)">
+    <path id="F" d="M0 0H62V16H19V36H55V52H19V85H0Z"/>
+    <path id="J" d="M98 0H117V56C117 77 105 87 86 87Q67 87 57 73L69 61Q76 70 85 70Q98 70 98 55Z"/>
+    <path id="S" d="M193 10 184 24C176 18 167 14 158 14C150 14 145 17 145 22C145 28 150 30 164 34C187 40 195 47 195 60C195 77 182 87 161 87C147 87 133 82 123 73L134 60C143 67 152 71 162 71C171 71 176 68 176 63C176 57 171 54 157 51C136 45 126 40 126 24C126 8 139 -2 158 -2C171 -2 184 2 193 10Z"/>
+    <path id="P" d="M205 0H240C262 0 274 11 274 29C274 48 260 59 239 59H224V85H205ZM224 16V43H239C249 43 255 38 255 29Q255 16 239 16Z"/>
+    <path class="spark" id="dash" d="M283 39H321V54H283Z"/>
+    <path id="F2" d="M335 0H396V16H354V36H390V52H354V85H335Z"/>
+  </g>
+  <g class="word" fill-rule="evenodd" transform="translate(216 45)">
+    <path id="o" d="M425 19C445 19 460 33 460 53C460 73 445 87 425 87C404 87 390 73 390 53C390 33 404 19 425 19ZM425 34C415 34 408 42 408 53C408 64 415 72 425 72C435 72 442 64 442 53C442 42 435 34 425 34Z"/>
+    <path id="r" d="M469 21H486V33C490 24 498 19 510 19V37H506C493 37 487 44 487 58V85H469Z"/>
+  </g>
+  <g class="word" fill-rule="evenodd" transform="translate(220 45)">
+    <path id="g" d="M563 21H581V79C581 101 568 113 545 113Q528 113 515 105L521 91Q532 98 544 98C556 98 563 92 563 81V76C558 82 551 85 542 85C524 85 512 71 512 52C512 33 524 19 542 19C551 19 558 22 563 29ZM547 34C537 34 530 41 530 52C530 62 537 70 547 70C557 70 564 62 564 52C564 41 557 34 547 34Z"/>
+    <path id="e" d="M656 58H608Q610 73 626 73Q636 73 644 65L654 75Q644 87 625 87C604 87 590 73 590 53C590 34 604 19 624 19C646 19 658 35 656 58ZM608 46H639Q637 33 624 33Q611 33 608 46Z"/>
+  </g>
+</svg>
